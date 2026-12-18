@@ -149,6 +149,9 @@ public sealed class SqliteAttachmentStoreTests : IAsyncLifetime
     [InlineData("../../etc/passwd", "passwd")]
     [InlineData(@"C:\temp\Vertrag.pdf", "Vertrag.pdf")]
     [InlineData("a:b*c?.pdf", "a_b_c_.pdf")]
+    [InlineData("C:Vertrag.pdf", "C_Vertrag.pdf")]
+    [InlineData(@"\\server\freigabe\Beleg 2026.pdf", "Beleg 2026.pdf")]
+    [InlineData("Mac-Datei: Version 2.pdf", "Mac-Datei_ Version 2.pdf")]
     [InlineData("...", "Anhang")]
     public void SafeFileName_RemovesPathsAndInvalidCharacters(string input, string expected)
     {

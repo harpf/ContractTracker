@@ -346,10 +346,15 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
 
     private string Now() => _timeProvider.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
 
-    /// <summary>Entfernt Pfadanteile und auf Windows oder macOS ungültige Zeichen.</summary>
+    /// <summary>
+    /// Entfernt Pfadanteile und auf Windows oder macOS ungültige Zeichen. Bewusst ohne
+    /// <see cref="Path.GetFileName(string)"/>: Unter Windows würde „a:b.pdf" als Laufwerk
+    /// gelesen und der Teil vor dem Doppelpunkt verschwinden.
+    /// </summary>
     internal static string SafeFileName(string fileName)
     {
-        var name = Path.GetFileName(fileName.Replace('\\', '/'));
+        var normalized = fileName.Replace('\\', '/');
+        var name = normalized[(normalized.LastIndexOf('/') + 1)..];
         var invalid = Path.GetInvalidFileNameChars().Concat(['<', '>', ':', '"', '/', '\\', '|', '?', '*']).ToHashSet();
         var cleaned = new string(name.Select(character => invalid.Contains(character) || char.IsControl(character) ? '_' : character).ToArray()).Trim(' ', '.');
         return cleaned.Length == 0 ? "Anhang" : cleaned;
