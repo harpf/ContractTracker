@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ContractTracker.Application/ContractTracker.Application.csproj" />
+    <Project Path="src/ContractTracker.Desktop/ContractTracker.Desktop.csproj" />
+    <Project Path="src/ContractTracker.Domain/ContractTracker.Domain.csproj" />
+    <Project Path="src/ContractTracker.Infrastructure/ContractTracker.Infrastructure.csproj" />
+    <Project Path="src/ContractTracker.Platform/ContractTracker.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ContractTracker.Application.Tests/ContractTracker.Application.Tests.csproj" />
+    <Project Path="tests/ContractTracker.Domain.Tests/ContractTracker.Domain.Tests.csproj" />
+    <Project Path="tests/ContractTracker.Infrastructure.Tests/ContractTracker.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

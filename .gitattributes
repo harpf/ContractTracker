@@ -1,0 +1,5 @@
+# Einheitliche Zeilenenden auf Windows und macOS.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary

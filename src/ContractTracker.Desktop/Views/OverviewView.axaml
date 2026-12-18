@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ContractTracker.Desktop.ViewModels"
+             xmlns:controls="using:ContractTracker.Desktop.Controls"
+             x:Class="ContractTracker.Desktop.Views.OverviewView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.contractLink">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Border.contractLink:pointerover">
+            <Setter Property="Background" Value="#F1F5F4" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="40,32" Spacing="24">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="h1" Text="Übersicht" />
+                    <TextBlock Classes="muted" FontSize="14" Text="Kündigungstermine und wiederkehrende Kosten aller Verträge." />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Alle Termine als ICS exportieren" Padding="16,10"
+                        Command="{Binding ExportAllDeadlinesCommand}" IsEnabled="{Binding IsUnlocked}" />
+            </Grid>
+
+            <Border Classes="card" IsVisible="{Binding IsLocked}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="h2" Text="🔒 Arbeitsbereich gesperrt" />
+                    <TextBlock Classes="muted" FontSize="14" Text="Verträge werden erst nach dem Entsperren angezeigt. Arbeitsbereich und Passwort werden in den Einstellungen gewählt." />
+                    <Button Content="Zu den Einstellungen" Padding="16,10" HorizontalAlignment="Left"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Settings}" />
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" IsVisible="{Binding IsUnlocked}">
+                <Border Background="#DCEDE8" CornerRadius="16" Padding="20">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Verträge" Foreground="#3C5C57" />
+                        <TextBlock Text="{Binding ContractCount}" FontSize="30" FontWeight="SemiBold" Foreground="#173E39" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Background="#F9DEDA" CornerRadius="16" Padding="20">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="⛔ Überfällige Kündigungstermine" Foreground="#7A3028" />
+                        <TextBlock Text="{Binding OverdueCount}" FontSize="30" FontWeight="SemiBold" Foreground="#5E1F18" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="#F7EBD3" CornerRadius="16" Padding="20">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="⚠ Unvollständig oder widersprüchlich" Foreground="#725C35" />
+                        <TextBlock Text="{Binding IncompleteCount}" FontSize="30" FontWeight="SemiBold" Foreground="#5C461E" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Timeline der Restlaufzeiten -->
+            <Border Classes="card" IsVisible="{Binding IsUnlocked}">
+                <StackPanel Spacing="16">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="h2" Text="Laufzeiten nach Kategorie" />
+                            <TextBlock Classes="muted" Text="Balken: verbleibende Laufzeit ab heute. Rote Linie: letzter Zugangstag der Kündigung. Pfeil: läuft über den Ausschnitt hinaus. Blass: unbefristet." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                            <TextBlock Text="Zeitraum" VerticalAlignment="Center" Foreground="#5D6B69" />
+                            <ComboBox Width="140" ItemsSource="{Binding TimelineRangeOptions}" SelectedItem="{Binding SelectedTimelineRange}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Classes="muted" Text="Keine laufenden Verträge." IsVisible="{Binding !TimelineGroups.Count}" />
+
+                    <Grid ColumnDefinitions="300,*" ColumnSpacing="16" IsVisible="{Binding !!TimelineGroups.Count}">
+                        <controls:TimelineAxis Grid.Column="1" Labels="{Binding TimelineLabels}" />
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding TimelineGroups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineGroupViewModel">
+                                <StackPanel Spacing="6" Margin="0,0,0,14">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Border Classes="badge" Background="{Binding Badge.Background}" Margin="0">
+                                            <TextBlock Text="{Binding Badge.Name}" Foreground="{Binding Badge.Foreground}" />
+                                        </Border>
+                                        <TextBlock Classes="muted" Text="{Binding Summary}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:TimelineRowViewModel">
+                                                <Border Classes="contractLink" DoubleTapped="OnContractDoubleTapped"
+                                                        ToolTip.Tip="Doppelklick öffnet den Vertrag">
+                                                <Grid ColumnDefinitions="300,*" ColumnSpacing="16" Margin="0,4">
+                                                    <StackPanel Spacing="1">
+                                                        <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Title}" />
+                                                            <Run Text="{Binding PartnerName, StringFormat=' · {0}'}" FontWeight="Normal" Foreground="#667472" />
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding TermText}" FontSize="12" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding NoticeText}" Classes="muted" IsVisible="{Binding HasNoticeText}" />
+                                                    </StackPanel>
+                                                    <controls:TimelineBar Grid.Column="1" VerticalAlignment="Center"
+                                                                          BarStart="{Binding BarStart}" BarEnd="{Binding BarEnd}"
+                                                                          Continues="{Binding Continues}" IsOpenEnded="{Binding IsOpenEnded}"
+                                                                          NoticeMarker="{Binding NoticeMarker}" BarBrush="{Binding BarBrush}"
+                                                                          GridLines="{Binding GridLines}" />
+                                                </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="2*,*" ColumnSpacing="20" IsVisible="{Binding IsUnlocked}">
+                <Border Classes="card">
+                    <StackPanel Spacing="14">
+                        <TextBlock Classes="h2" Text="Kündigungstermine nach Dringlichkeit" />
+                        <TextBlock Classes="muted" Text="Letzter Tag, an dem die Kündigung beim Partner eingegangen sein muss. Feiertage werden nicht geprüft." />
+                        <TextBlock Classes="muted" Text="Noch keine Verträge erfasst." IsVisible="{Binding !Deadlines.Count}" />
+                        <ItemsControl ItemsSource="{Binding Deadlines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DeadlineRowViewModel">
+                                    <Border Classes="contractLink" BorderBrush="#EEF2F1" BorderThickness="0,0,0,1" Padding="0,10"
+                                            DoubleTapped="OnContractDoubleTapped" ToolTip.Tip="Doppelklick öffnet den Vertrag">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                <TextBlock Classes="muted" Text="{Binding PartnerName}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding DeadlineText}" VerticalAlignment="Center"
+                                                       TextWrapping="Wrap" MaxWidth="360" TextAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="#173E39" CornerRadius="16" Padding="22" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Wiederkehrende Kosten" Foreground="White" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="Aktive und geplante Verträge, je Währung und Steuerstatus. Ohne einmalige und ereignisbezogene Positionen."
+                                       Foreground="#9EC2BD" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock Text="Noch keine wiederkehrenden Kosten erfasst." Foreground="#BBD4CF" FontSize="12"
+                                   IsVisible="{Binding !Summaries.Count}" />
+                        <ItemsControl ItemsSource="{Binding Summaries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CostSummaryViewModel">
+                                    <StackPanel Margin="0,6" Spacing="2">
+                                        <TextBlock Text="{Binding Label}" Foreground="#BBD4CF" />
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="pro Monat" Foreground="#9EC2BD" FontSize="12" />
+                                            <TextBlock Grid.Column="1" Text="{Binding FormattedMonthlyAmount}" Foreground="White" FontWeight="SemiBold" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="pro Jahr" Foreground="#9EC2BD" FontSize="12" />
+                                            <TextBlock Grid.Column="1" Text="{Binding FormattedYearlyAmount}" Foreground="White" FontWeight="SemiBold" />
+                                        </Grid>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

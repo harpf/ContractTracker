@@ -1,0 +1,12 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ContractTracker.Desktop.App"
+             RequestedThemeVariant="Light">
+    <!-- Bewusst hell: Die Flächenfarben im Hauptfenster sind fest gesetzt. Folgt das Theme
+         dem System, erscheint im Dunkelmodus helle Schrift auf hellem Grund. Ein dunkles
+         Farbschema braucht eigene Ressourcen und ist noch nicht gestaltet. -->
+
+    <Application.Styles>
+        <Fluent2Theme />
+    </Application.Styles>
+</Application>

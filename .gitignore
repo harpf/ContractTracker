@@ -1,0 +1,53 @@
+# Zugangsdaten — niemals ins Repo
+.secrets/
+*.env
+!*.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Echte Vertragsdaten und Sicherungen gehören nicht in die Versionierung.
+# Verträge enthalten Geschäftsgeheimnisse Dritter.
+vertraege/
+dokumente/
+*.sql
+*.sql.gz
+*.dump
+dumps/
+backups/
+
+# Arbeitsbereiche und lokale Datenbanken – auch verschlüsselt nicht ins Repo.
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.tmp
+
+# Betrieb
+*.log
+logs/
+tmp/
+
+# Installationspakete (Velopack) und Veröffentlichungsausgabe
+publish/
+Releases/
+release-notes.md
+
+# .NET-Buildartefakte
+**/bin/
+**/obj/
+TestResults/
+
+# Editor / Betriebssystem
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Claude Code: lokale, nicht geteilte Einstellungen
+.claude/settings.local.json

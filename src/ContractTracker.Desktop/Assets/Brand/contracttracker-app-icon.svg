@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="ContractTracker app icon">
+  <rect x="10" y="10" width="236" height="236" rx="51" fill="#102A2A"/>
+  <path fill="#DCEDE8" d="M69 52H157L190 85V198Q190 202 186 202H69Q65 202 65 198V154L94 180L165 111L152 98L94 154L65 129V56Q65 52 69 52Z"/>
+  <circle cx="160" cy="105" r="17" fill="#102A2A"/>
+  <circle cx="160" cy="105" r="10.5" fill="#F7EBD3"/>
+</svg>

@@ -1,0 +1,153 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ContractTracker.Desktop.ViewModels"
+        xmlns:views="using:ContractTracker.Desktop.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DesignWidth="1280"
+        d:DesignHeight="840"
+        x:Class="ContractTracker.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        MinWidth="1040"
+        MinHeight="700"
+        Width="1280"
+        Height="840"
+        Background="#F3F5F4"
+        Icon="/Assets/Brand/contracttracker-app-icon.png"
+        Title="ContractTracker">
+
+    <Window.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#BDD2CF" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Background" Value="#1D4744" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1A3F3C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="24" />
+        </Style>
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#172626" />
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#172626" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="#667472" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <!-- Badges -->
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style Selector="Border.badge TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="ToggleButton.badgeToggle">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style Selector="ToggleButton.badgeToggle:checked /template/ ContentPresenter, ToggleButton.badgeToggle:pointerover /template/ ContentPresenter, ToggleButton.badgeToggle:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ToggleButton.badgeToggle Border.chip">
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="ToggleButton.badgeToggle:checked Border.chip">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.badgeToggle:pointerover Border.chip">
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="#354542" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="230,*">
+        <Border Background="#102A2A">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="20,24">
+                <StackPanel Spacing="8" Margin="4,0">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Image Source="/Assets/Brand/contracttracker-app-icon.png"
+                               Width="42"
+                               Height="42"
+                               Stretch="Uniform" />
+                        <TextBlock Text="ContractTracker"
+                                   FontSize="19"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="Verträge im Blick" Foreground="#9EC2BD" Margin="4,0,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Margin="0,40,0,0" Spacing="4">
+                    <Button Classes="nav" Classes.active="{Binding IsOverviewPage}" Content="Übersicht"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Overview}" />
+                    <Button Classes="nav" Classes.active="{Binding IsContractsPage}" Content="Verträge"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Contracts}" />
+                    <Button Classes="nav" Classes.active="{Binding IsSettingsPage}" Content="Einstellungen"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Settings}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Spacing="10">
+                <Button Content="⬆ Update verfügbar" IsVisible="{Binding IsUpdateAvailable}" HorizontalAlignment="Stretch"
+                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Settings}" Classes="accent" />
+                <Border Background="#163937" CornerRadius="12" Padding="14">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Arbeitsbereich" Foreground="#9EC2BD" FontSize="12" />
+                        <TextBlock Text="{Binding WorkspaceState}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <Button Content="Sperren" Command="{Binding LockWorkspaceCommand}" IsVisible="{Binding IsUnlocked}"
+                                Margin="0,8,0,0" Padding="12,6" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding AppVersionText}" Foreground="#6F9590" FontSize="11" Margin="4,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="*,Auto">
+            <views:OverviewView IsVisible="{Binding IsOverviewPage}" />
+            <views:ContractsView IsVisible="{Binding IsContractsPage}" />
+            <views:SettingsView IsVisible="{Binding IsSettingsPage}" />
+
+            <Border Grid.Row="1" Background="White" BorderBrush="#E1E6E4" BorderThickness="0,1,0,0" Padding="24,10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="#354542" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="60" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

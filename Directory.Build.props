@@ -1,0 +1,21 @@
+<Project>
+  <!-- Gemeinsame Einstellungen für alle Projekte der Solution. -->
+  <PropertyGroup Label="Version">
+    <!-- Einzige Stelle für die App-Version (SemVer). Ablauf siehe docs/04-release.md. -->
+    <Version>0.5.0</Version>
+    <Product>ContractTracker</Product>
+    <Company>LevITec by Zauner</Company>
+    <Copyright>© 2026 LevITec by Zauner, GPL-3.0-or-later</Copyright>
+    <!-- Öffentliches GitHub-Repository: Quelle der Installationspakete und Updates. -->
+    <UpdateRepositoryUrl>https://github.com/harpf/ContractTracker</UpdateRepositoryUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+</Project>

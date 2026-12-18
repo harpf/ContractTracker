@@ -1,0 +1,62 @@
+# Erstellt bei einem Versions-Tag (v0.5.0) das Windows-Installationspaket mit Velopack
+# und veröffentlicht es als GitHub Release. Die Version im Tag muss mit
+# Directory.Build.props übereinstimmen.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+env:
+  PACK_ID: LevITec.ContractTracker
+  VPK_VERSION: 1.2.161
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version prüfen
+        id: version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          if ($version -ne $tag) { throw "Tag $tag passt nicht zur Version $version in Directory.Build.props." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Testen
+        run: dotnet test ContractTracker.slnx --configuration Release
+
+      - name: Veröffentlichen
+        run: dotnet publish src/ContractTracker.Desktop/ContractTracker.Desktop.csproj -c Release -r win-x64 --self-contained true -o publish
+
+      - name: Versionshinweise aus CHANGELOG.md
+        shell: pwsh
+        run: |
+          $lines = Get-Content CHANGELOG.md
+          $start = ($lines | Select-String -Pattern "^## \[${{ steps.version.outputs.version }}\]").LineNumber
+          if (-not $start) { throw "Kein Abschnitt für ${{ steps.version.outputs.version }} in CHANGELOG.md." }
+          $rest = $lines[$start..($lines.Length - 1)]
+          $end = ($rest | Select-String -Pattern '^## \[').LineNumber | Select-Object -First 1
+          $notes = if ($end) { $rest[0..($end - 2)] } else { $rest }
+          $notes | Set-Content -Encoding utf8 release-notes.md
+
+      - name: Paket erstellen und veröffentlichen
+        shell: pwsh
+        run: |
+          dotnet tool install -g vpk --version $env:VPK_VERSION
+          vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }}
+          vpk pack --packId $env:PACK_ID --packVersion ${{ steps.version.outputs.version }} --packDir publish `
+            --mainExe ContractTracker.Desktop.exe --packTitle ContractTracker `
+            --icon src/ContractTracker.Desktop/Assets/Brand/contracttracker.ico --releaseNotes release-notes.md
+          vpk upload github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} `
+            --publish --releaseName "ContractTracker ${{ steps.version.outputs.version }}" --tag ${{ github.ref_name }}
