@@ -1,107 +1,169 @@
 # ContractTracker
 
-Vertragsverwaltung und Fristenüberwachung für **LevITec by Zauner**.
+**Keep track of your contracts and never miss a cancellation deadline again.**
 
-Verträge erfassen, Kündigungstermine berechnen und rechtzeitig erinnern — damit eine
-Verlängerung nicht deshalb eintritt, weil niemand daran gedacht hat.
+ContractTracker is a desktop app for Windows that stores your contracts in one
+encrypted place, works out the last day on which you can still cancel, and shows you
+at a glance what is coming up. It was built for LevITec by Zauner and is free software.
 
-## Stand
+> **Early version (0.5).** The app is usable, but some safety features are still
+> missing. Please read [Before you start](#before-you-start) first.
+>
+> The app itself is currently in **German**.
 
-**V1-Entwicklung läuft.** Die App verwaltet Verträge in einem verschlüsselten
-SQLCipher-Arbeitsbereich:
+---
 
-- Verträge mit Partner, Laufzeit, Kündigungsfrist, Verlängerung und Kostenpositionen,
-- Kündigungstermin mit sichtbarem Rechenweg; fehlende Angaben werden benannt statt
-  geschätzt, manuelle Termine brauchen eine Begründung,
-- Verlängerungsvorschlag, der erst nach Bestätigung übernommen wird,
-- Änderungsprotokoll für fristrelevante Felder,
-- Kategorien als Badges (mehrere je Vertrag) und Timeline der Restlaufzeiten je
-  Kategorie mit Kündigungsterminen,
-- verschlüsselte Dateianhänge je Vertrag mit Öffnen und Export,
-- Filter für aktuelle und historische Verträge,
-- Übersicht nach Dringlichkeit und wiederkehrende Kosten je Währung und Steuerstatus,
-- ICS-Export der Kündigungstermine für Outlook und Apple Kalender,
-- Zahlenformat de-CH/de-DE mit strenger Eingabeprüfung.
+## What it does
 
-155 Domain-, Anwendungs- und reale Infrastrukturtests sind grün. Die Rechenmethode für
-Kündigungstermine ist noch fachlich zu bestätigen (E-17).
+- **Contracts in one place:** partner, title, term, notice period, renewal rules,
+  costs, notes and categories.
+- **Cancellation deadlines worked out for you:** the app calculates the last day on
+  which your notice must reach the other party and shows how it got there. If
+  information is missing, it says what is missing instead of guessing a date.
+- **Renewals:** for contracts that renew automatically, the app suggests the next term.
+  Nothing changes until you confirm it.
+- **Overview:** upcoming and overdue deadlines, a timeline of how long each contract
+  still runs (grouped by category), and recurring costs per month and year.
+- **Categories:** colour-coded labels such as "Software" or "Insurance". A contract can
+  have several.
+- **Attachments:** attach the contract PDF or other files. They are stored encrypted
+  next to your data.
+- **Current and past contracts:** filter to see only active, only historical, or all
+  contracts.
+- **Calendar export:** export deadlines as an `.ics` file for Outlook or Apple Calendar.
+- **Change history:** every change to dates, notice periods or status is recorded.
+- **Swiss or German number format:** `CHF 1'234.50` or `1.234,50 CHF`, chosen per
+  computer.
 
-Der SQLCipher-Nachweis unter Linux ist erfolgt. OneDrive, Dropbox, SMB auf den realen
-Zielplattformen, Konfliktschutz bei Nutzung auf mehreren Computern,
-Schlüsselwiederherstellung, Backups, Abonnemente, Autostart, Benachrichtigungen, der
-ICS-Import in die Zielkalender, Code-Signing und macOS-Pakete stehen weiterhin aus.
-**Den Arbeitsbereich deshalb nie gleichzeitig auf zwei Computern öffnen.**
+---
 
-Siehe `prd-lokale-desktop-app.md` und
-`docs/adr/0002-lokale-desktop-app-mit-synchronisiertem-arbeitsbereich.md`.
+## Install
 
-## Installation (Windows)
+**Requirements:** Windows 11 (64-bit). No administrator rights needed. Windows 10 has not
+been tested yet.
 
-1. Im [neuesten Release](https://github.com/harpf/ContractTracker/releases/latest)
-   `LevITec.ContractTracker-win-Setup.exe` herunterladen und ausführen. Installiert wird
-   pro Benutzer, ohne Administratorrechte.
-2. Die Pakete sind noch nicht signiert. Windows zeigt deshalb „Der Computer wurde durch
-   Windows geschützt"; über „Weitere Informationen" → „Trotzdem ausführen" fortfahren.
-3. Updates meldet die App beim Start selbst; installiert wird nur nach Bestätigung.
-4. Deinstallieren über Windows-Einstellungen → Apps. Arbeitsbereich, Anhänge und
-   Einstellungen bleiben erhalten.
+1. Open the [latest release](https://github.com/harpf/ContractTracker/releases/latest)
+   and download **`LevITec.ContractTracker-win-Setup.exe`**.
+2. Run the file. ContractTracker installs for your Windows user and starts.
+3. Windows may show **"Windows protected your PC"**, because the installer is not yet
+   digitally signed. Click **More info** → **Run anyway**.
 
-Details und Release-Ablauf: `docs/04-release.md`, Änderungen: `CHANGELOG.md`.
+A portable version (`LevITec.ContractTracker-win-Portable.zip`) is also available in
+each release if you prefer not to install the app.
 
-## Entwicklung
+### Updates
 
-Voraussetzung ist das .NET 10 SDK (Version in `global.json`). Warnungen gelten als
-Fehler; Paketversionen stehen zentral in `Directory.Packages.props`.
+When the app starts, it checks whether a new version is available. If there is one,
+you will see **"Update verfügbar"** in the sidebar and under *Einstellungen*. Updates are
+only installed after you confirm. Save any open changes first.
+
+### Uninstall
+
+Go to **Windows Settings → Apps → Installed apps → ContractTracker → Uninstall**.
+
+Uninstalling removes only the program. **Your data stays where it is:** your workspace
+folder, its attachments and your app settings are not deleted.
+
+---
+
+## Getting started
+
+1. **Create a workspace.** On first start the app opens *Einstellungen* (Settings).
+   Choose an empty folder with *Ordner wählen …*, enter a password with at least
+   12 characters and click *Neu erstellen*.
+2. **Add a contract.** Go to *Verträge* → *＋ Neuer Vertrag*. Enter at least the partner
+   and the title. Add the term and notice period to get a calculated deadline.
+3. **Look at the overview.** *Übersicht* shows overdue and upcoming deadlines, the
+   timeline and your recurring costs. Double-click a contract to open it.
+4. **Optional:** create categories under *Einstellungen*, attach files to a contract, or
+   export all deadlines to your calendar with *Alle Termine als ICS exportieren*.
+
+Next time, open the app, enter your password and click *Öffnen*.
+
+---
+
+## Before you start
+
+Please keep these points in mind while ContractTracker is at version 0.x:
+
+- **Your password cannot be recovered.** There is no "forgot password". If you lose it,
+  your data cannot be decrypted by anyone. Write it down and keep it somewhere safe.
+- **Make your own backups.** Automatic backups are not built in yet. Copy the whole
+  workspace folder regularly, for example to an external drive.
+- **Never open the same workspace on two computers at the same time.** You may keep the
+  workspace in OneDrive, Dropbox or on a network drive, but protection against
+  simultaneous use is not built in yet.
+- **Check calculated deadlines against the contract.** The calculation is careful and
+  shows every step, but it is not legal advice. Public holidays are not taken into
+  account, and the method is still being reviewed.
+
+---
+
+## Your data and privacy
+
+- **Everything stays on your computer** or in the folder you choose. ContractTracker
+  has no online account and no cloud service of its own.
+- **Encrypted:** the database is encrypted with SQLCipher, and attachments are encrypted
+  with AES-256. Without your password the files cannot be read.
+- **The only connection to the internet** is the update check against the GitHub
+  releases of this project when the app starts.
+- **Where things are stored:**
+
+  | What | Where |
+  |---|---|
+  | Contracts, categories, history | `contracttracker.db` in your workspace folder |
+  | Attachments (encrypted) | `Anhaenge` subfolder of your workspace folder |
+  | App settings (number format, last workspace) | `%LocalAppData%\ContractTracker` |
+  | The program itself | `%LocalAppData%\LevITec.ContractTracker` |
+  | Temporary copies of opened attachments | `%TEMP%\ContractTracker`, removed when you lock or close the app |
+
+- Attachments can be up to 100 MB each.
+
+---
+
+## What it does not do (yet)
+
+- No subscriptions view, no automatic backups and no reminders or notifications yet.
+- No invoicing, accounting or full document archive — ContractTracker is meant to
+  complement such systems, not replace them.
+- No macOS version yet (planned).
+
+All changes per version are listed in the [changelog](CHANGELOG.md).
+
+---
+
+## For developers
+
+ContractTracker is built with .NET 10, C#, Avalonia UI and SQLite (SQLCipher).
+You need the .NET 10 SDK (see `global.json`).
 
 ```bash
-dotnet restore ContractTracker.slnx
-dotnet build ContractTracker.slnx --no-restore
-dotnet test ContractTracker.slnx --no-build --no-restore
+dotnet build ContractTracker.slnx
+dotnet test ContractTracker.slnx
 dotnet run --project src/ContractTracker.Desktop/ContractTracker.Desktop.csproj
 ```
 
-Die bisherige Oberfläche verwendet ausschliesslich klar bezeichnete erfundene
-Beispieldaten. Die CI-Definition liegt in `.forgejo/workflows/ci.yml`; ob ein passender
-Runner verfügbar ist, ist noch nicht geprüft. Buildartefakte und Testausgaben werden nicht versioniert.
+- Warnings are treated as errors; package versions are managed centrally in
+  `Directory.Packages.props`.
+- Every push is built and tested on Windows by GitHub Actions; a tag `vX.Y.Z` builds the
+  installer and publishes a release (see `docs/04-release.md`).
+- Test data must be clearly fictitious. Never commit real contract data or credentials.
+- The project documentation (requirements, architecture decisions, release process) is
+  in `docs/` and written in German.
 
-## Dokumentation
+---
 
-| Thema | Datei |
-|---|---|
-| Arbeitsanweisung | `CLAUDE.md` |
-| Zweck und Abgrenzung | `docs/00-zweck-und-abgrenzung.md` |
-| Umgebung | `docs/01-umgebung.md` (nur intern) |
-| Anforderungen | `docs/02-anforderungen.md` |
-| Betrieb und Sicherung | `docs/03-betrieb.md` |
-| Releases und Installation | `docs/04-release.md` |
-| Entscheidungen | `docs/adr/` |
-| Arbeitsstand und offene Punkte | `.claude/memory/` (nur intern) |
-
-## Abgrenzung
-
-ContractTracker macht **keine** Rechnungsstellung und **keine** Kundenstammpflege —
-dafür gibt es ein eigenes Rechnungssystem. Es ist **kein** Dokumentenarchiv — dafür gibt
-es ein eigenes Archiv; Vertragsdateien lassen sich aber verschlüsselt an Verträge
-anhängen.
-
-## Mitarbeit
-
-Deutsch, Schweizer Rechtschreibung mit `ss` statt `ß`.
-
-Keine Zugangsdaten und keine echten Vertragsdaten ins Repo — Verträge enthalten
-Geschäftsgeheimnisse Dritter. Testdaten sind erfunden und als solche erkennbar.
-
-## Lizenz
+## Licence
 
 Copyright © 2026 LevITec by Zauner
 
-ContractTracker ist freie Software: Sie können es unter den Bedingungen der GNU General
-Public License, wie von der Free Software Foundation veröffentlicht, weitergeben und/oder
-verändern, entweder gemäss Version 3 der Lizenz oder (nach Ihrer Wahl) jeder späteren
-Version. Die Veröffentlichung erfolgt in der Hoffnung, dass es nützlich ist, aber **ohne
-jede Gewährleistung**. Den vollständigen Lizenztext enthält die Datei `LICENSE`.
+ContractTracker is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version. It is
+distributed in the hope that it will be useful, but **without any warranty**. See
+[`LICENSE`](LICENSE) for the full text.
 
-**Name und Logos sind ausgenommen.** Die Bezeichnungen „ContractTracker" und „LevITec"
-sowie die Dateien unter `src/ContractTracker.Desktop/Assets/Brand/` stehen nicht unter der
-GPL; nach Abschnitt 7 e) der GPL werden daran keine Marken- oder Nutzungsrechte
-eingeräumt. Veränderte Fassungen müssen einen eigenen Namen und eigene Logos verwenden.
+**The name and logos are excluded.** The names "ContractTracker" and "LevITec" and the
+files in `src/ContractTracker.Desktop/Assets/Brand/` are not licensed under the GPL. In
+accordance with section 7(e) of the GPL, no trademark rights are granted. Modified
+versions must use their own name and logos.

@@ -39,6 +39,7 @@ Warnungen gelten als Fehler (`Directory.Build.props`). Paketversionen stehen zen
 ## Sprache
 
 Deutsch, Schweizer Rechtschreibung — durchgehend `ss` statt `ß`, echte Umlaute.
+Ausnahme: `README.md` ist englisch und für Endanwender geschrieben.
 In Dateinamen und Bezeichnern ASCII.
 
 ## Einstieg

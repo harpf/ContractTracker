@@ -46,6 +46,9 @@ läuft aus, und beides will rechtzeitig bemerkt werden.
 **Schweizer Rechtschreibung: durchgehend `ss` statt `ß`.** Echte Umlaute schreiben, keine Ersatzschreibung wie `ae`/`oe`/`ue`
 — ausser in Dateinamen und Bezeichnern, wo ASCII sinnvoll ist.
 
+**Ausnahme: `README.md` ist englisch** und richtet sich an Anwenderinnen und Anwender
+(entschieden am 2026-12-28). Die übrige Dokumentation bleibt deutsch.
+
 Fachbegriffe, die etabliert sind, bleiben: Repository, Commit, Container, Deployment.
 Erfundene Eindeutschungen helfen niemandem.
 
