@@ -72,6 +72,9 @@
   <data name="Confirm_RenewalAction" xml:space="preserve"><value>Übernehmen</value></data>
   <data name="Confirm_RenewalMessage" xml:space="preserve"><value>Die Laufzeit wird auf {0} bis {1} gesetzt. Die bisherige Laufzeit bleibt im Änderungsprotokoll nachvollziehbar, sobald du speicherst.</value></data>
   <data name="Confirm_RenewalTitle" xml:space="preserve"><value>Nächste Laufzeit übernehmen?</value></data>
+  <data name="Confirm_SwitchAction" xml:space="preserve"><value>Verwerfen und wechseln</value></data>
+  <data name="Confirm_SwitchMessage" xml:space="preserve"><value>Beim Wechsel wird der aktuelle Stand aus dem Arbeitsbereich geladen. Deine ungespeicherten Eingaben in diesem Vertrag gehen dabei verloren.</value></data>
+  <data name="Confirm_SwitchTitle" xml:space="preserve"><value>Eingaben verwerfen?</value></data>
   <data name="Confirm_UpdateAction" xml:space="preserve"><value>Installieren und neu starten</value></data>
   <data name="Confirm_UpdateMessage" xml:space="preserve"><value>ContractTracker lädt die neue Version herunter, sperrt den Arbeitsbereich und startet neu. Deine Daten bleiben unverändert.</value></data>
   <data name="Confirm_UpdateTitle" xml:space="preserve"><value>Update installieren?</value></data>
@@ -217,12 +220,13 @@
   <data name="Nav_UpdateAvailable" xml:space="preserve"><value>⬆ Update verfügbar</value></data>
   <data name="Nav_Workspace" xml:space="preserve"><value>Arbeitsbereich</value></data>
   <data name="Notice_Conflict" xml:space="preserve"><value>Konflikt: Der Arbeitsbereich wurde auf einem anderen Computer geändert. Deine letzte Änderung ist nur lokal gespeichert. Bitte entscheiden, welcher Stand gilt.</value></data>
-  <data name="Notice_InUseElsewhere" xml:space="preserve"><value>Nur lesend geöffnet: Der Arbeitsbereich wird auf „{0}" genutzt (zuletzt gemeldet {1}). Änderungen sind erst möglich, wenn er dort gesperrt oder ContractTracker beendet wurde.</value></data>
-  <data name="Notice_OlderThanKnown" xml:space="preserve"><value>Nur lesend geöffnet: Der Stand im Arbeitsbereich ist älter als der zuletzt auf diesem Computer gespeicherte. Vermutlich ist die Synchronisation (OneDrive, Dropbox, NAS) noch nicht abgeschlossen. Bitte kurz warten, sperren und erneut öffnen.</value></data>
-  <data name="Notice_ReadOnlyChosen" xml:space="preserve"><value>Nur lesend geöffnet. Zum Bearbeiten sperren und normal öffnen.</value></data>
+  <data name="Notice_InUseElsewhere" xml:space="preserve"><value>Nur lesend geöffnet: Der Arbeitsbereich wird auf „{0}" genutzt (zuletzt gemeldet {1}). Sobald er dort gesperrt oder ContractTracker beendet ist, kannst du zum Bearbeiten wechseln.</value></data>
+  <data name="Notice_OlderThanKnown" xml:space="preserve"><value>Nur lesend geöffnet: Der Stand im Arbeitsbereich ist älter als der zuletzt auf diesem Computer gespeicherte. Vermutlich ist die Synchronisation (OneDrive, Dropbox, NAS) noch nicht abgeschlossen. Bitte kurz warten und dann zum Bearbeiten wechseln.</value></data>
+  <data name="Notice_ReadOnlyChosen" xml:space="preserve"><value>Nur lesend geöffnet.</value></data>
   <data name="Notice_ResolveConflict" xml:space="preserve"><value>Konflikt lösen …</value></data>
-  <data name="Notice_UsageLost" xml:space="preserve"><value>Nur lesend: Der Arbeitsbereich wurde von „{0}" übernommen. Hier sind keine Änderungen mehr möglich; bitte sperren und später erneut öffnen.</value></data>
-  <data name="Notice_UsageLostUnknown" xml:space="preserve"><value>Nur lesend: Der Arbeitsbereich wurde zwischenzeitlich auf einem anderen Computer geändert. Hier sind keine Änderungen mehr möglich; bitte sperren und erneut öffnen.</value></data>
+  <data name="Notice_SwitchToWritable" xml:space="preserve"><value>Zum Bearbeiten wechseln</value></data>
+  <data name="Notice_UsageLost" xml:space="preserve"><value>Nur lesend: Der Arbeitsbereich wurde von „{0}" übernommen. Sobald er dort wieder frei ist, kannst du zum Bearbeiten wechseln.</value></data>
+  <data name="Notice_UsageLostUnknown" xml:space="preserve"><value>Nur lesend: Der Arbeitsbereich wurde zwischenzeitlich auf einem anderen Computer geändert. Mit „Zum Bearbeiten wechseln" lädst du den aktuellen Stand.</value></data>
   <data name="NumberFormat_Germany" xml:space="preserve"><value>Deutschland (de-DE)</value></data>
   <data name="NumberFormat_Switzerland" xml:space="preserve"><value>Schweiz (de-CH)</value></data>
   <data name="Open_InUseMessage" xml:space="preserve"><value>Der Arbeitsbereich ist auf „{0}" geöffnet (zuletzt gemeldet {1}). Gleichzeitiges Bearbeiten auf zwei Computern ist nicht möglich. Du kannst ihn hier nur lesend öffnen oder ihn zuerst dort sperren bzw. ContractTracker dort beenden.</value></data>
@@ -345,6 +349,8 @@
   <data name="Status_SettingsNoPermission" xml:space="preserve"><value>Keine Berechtigung zum Speichern der lokalen Einstellungen.</value></data>
   <data name="Status_SettingsReadFailed" xml:space="preserve"><value>Lokale Einstellungen konnten nicht gelesen werden; es gelten die Standardwerte.</value></data>
   <data name="Status_SettingsSaveFailed" xml:space="preserve"><value>Lokale Einstellungen konnten nicht gespeichert werden.</value></data>
+  <data name="Status_StillInUse" xml:space="preserve"><value>Noch in Benutzung auf „{0}" (zuletzt gemeldet {1}). Bitte dort sperren oder ContractTracker beenden und erneut versuchen.</value></data>
+  <data name="Status_SwitchedToWritable" xml:space="preserve"><value>Du kannst jetzt bearbeiten. Der aktuelle Stand des Arbeitsbereichs wurde geladen.</value></data>
   <data name="Status_UnsavedChanges" xml:space="preserve"><value>Es gibt ungespeicherte Änderungen. Bitte zuerst speichern oder verwerfen.</value></data>
   <data name="Status_WorkspaceNotFound" xml:space="preserve"><value>Im gewählten Ordner wurde kein Arbeitsbereich gefunden.</value></data>
   <data name="Status_WorkspaceReady" xml:space="preserve"><value>Verschlüsselter Arbeitsbereich ist bereit.</value></data>

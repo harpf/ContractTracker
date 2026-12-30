@@ -194,6 +194,57 @@ internal sealed class WorkspaceCoordinator
     }
 
     /// <summary>
+    /// Lesende Sitzung zum Bearbeiten wechseln: Meldung übernehmen und den aktuellen Stand
+    /// laden. <c>false</c>, wenn der Stand älter als der zuletzt bekannte ist (bleibt lesend).
+    /// </summary>
+    public async Task<bool> TrySwitchToWritableAsync(bool takeOverStale)
+    {
+        if (ReadOnlyReason == ReadOnlyReason.None)
+        {
+            return true;
+        }
+
+        var currentLock = WorkspaceLock.Read(WorkspacePath);
+        if (currentLock is not null && currentLock.SessionId != SessionId
+            && (!currentLock.IsStale(Now, _computerName) || !takeOverStale))
+        {
+            OtherUsage = currentLock.ToUsage(Now, _computerName);
+            throw new WorkspaceInUseException(OtherUsage);
+        }
+
+        WriteOwnLock(Now);
+        try
+        {
+            await ReloadFromCanonicalAsync();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            WorkspaceLock.DeleteIfOwned(WorkspacePath, SessionId);
+            if (_connection.State != System.Data.ConnectionState.Open)
+            {
+                await _connection.OpenAsync();
+            }
+
+            await MakeReadOnlyAsync(ReadOnlyReason, OtherUsage);
+            throw new WorkspaceException(InfrastructureTexts.Get("Workspace.Error.Locked"), exception);
+        }
+
+        var dataVersion = await ReadDataVersionAsync(_connection);
+        if (_localState.KnownDataVersion(WorkspacePath) is { } known && dataVersion < known)
+        {
+            WorkspaceLock.DeleteIfOwned(WorkspacePath, SessionId);
+            await MakeReadOnlyAsync(ReadOnlyReason.OlderThanKnown, null);
+            return false;
+        }
+
+        ReadOnlyReason = ReadOnlyReason.None;
+        OtherUsage = null;
+        HasConflict = false;
+        _pendingWriteBack = false;
+        return true;
+    }
+
+    /// <summary>
     /// Erneuert die Nutzungsmeldung. Gehört sie nicht mehr dieser Sitzung, wird die Sitzung
     /// lesend; ungespeicherte Änderungen gibt es dann nicht, weil jede sofort zurückgeschrieben wird.
     /// </summary>

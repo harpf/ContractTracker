@@ -72,6 +72,9 @@
   <data name="Confirm_RenewalAction" xml:space="preserve"><value>Apply</value></data>
   <data name="Confirm_RenewalMessage" xml:space="preserve"><value>The term will be set to {0} to {1}. Once you save, the previous term remains visible in the change history.</value></data>
   <data name="Confirm_RenewalTitle" xml:space="preserve"><value>Apply the next term?</value></data>
+  <data name="Confirm_SwitchAction" xml:space="preserve"><value>Discard and switch</value></data>
+  <data name="Confirm_SwitchMessage" xml:space="preserve"><value>Switching loads the current version from the workspace. Your unsaved input in this contract will be lost.</value></data>
+  <data name="Confirm_SwitchTitle" xml:space="preserve"><value>Discard your input?</value></data>
   <data name="Confirm_UpdateAction" xml:space="preserve"><value>Install and restart</value></data>
   <data name="Confirm_UpdateMessage" xml:space="preserve"><value>ContractTracker will download the new version, lock the workspace and restart. Your data stays unchanged.</value></data>
   <data name="Confirm_UpdateTitle" xml:space="preserve"><value>Install update?</value></data>
@@ -217,12 +220,13 @@
   <data name="Nav_UpdateAvailable" xml:space="preserve"><value>⬆ Update available</value></data>
   <data name="Nav_Workspace" xml:space="preserve"><value>Workspace</value></data>
   <data name="Notice_Conflict" xml:space="preserve"><value>Conflict: the workspace was changed on another computer. Your last change is only saved locally. Please decide which version applies.</value></data>
-  <data name="Notice_InUseElsewhere" xml:space="preserve"><value>Opened read-only: the workspace is in use on “{0}” (last reported {1}). Changes are only possible once it has been locked there or ContractTracker has been closed.</value></data>
-  <data name="Notice_OlderThanKnown" xml:space="preserve"><value>Opened read-only: the data in the workspace is older than the last version saved on this computer. Synchronisation (OneDrive, Dropbox, NAS) has probably not finished yet. Please wait a moment, lock and open again.</value></data>
-  <data name="Notice_ReadOnlyChosen" xml:space="preserve"><value>Opened read-only. To edit, lock and open it normally.</value></data>
+  <data name="Notice_InUseElsewhere" xml:space="preserve"><value>Opened read-only: the workspace is in use on “{0}” (last reported {1}). As soon as it has been locked there or ContractTracker has been closed, you can switch to editing.</value></data>
+  <data name="Notice_OlderThanKnown" xml:space="preserve"><value>Opened read-only: the data in the workspace is older than the last version saved on this computer. Synchronisation (OneDrive, Dropbox, NAS) has probably not finished yet. Please wait a moment and then switch to editing.</value></data>
+  <data name="Notice_ReadOnlyChosen" xml:space="preserve"><value>Opened read-only.</value></data>
   <data name="Notice_ResolveConflict" xml:space="preserve"><value>Resolve conflict …</value></data>
-  <data name="Notice_UsageLost" xml:space="preserve"><value>Read-only: the workspace has been taken over by “{0}”. No more changes are possible here; please lock and open again later.</value></data>
-  <data name="Notice_UsageLostUnknown" xml:space="preserve"><value>Read-only: the workspace was changed on another computer in the meantime. No more changes are possible here; please lock and open again.</value></data>
+  <data name="Notice_SwitchToWritable" xml:space="preserve"><value>Switch to editing</value></data>
+  <data name="Notice_UsageLost" xml:space="preserve"><value>Read-only: the workspace has been taken over by “{0}”. As soon as it is free again there, you can switch to editing.</value></data>
+  <data name="Notice_UsageLostUnknown" xml:space="preserve"><value>Read-only: the workspace was changed on another computer in the meantime. “Switch to editing” loads the current version.</value></data>
   <data name="NumberFormat_Germany" xml:space="preserve"><value>Germany (de-DE)</value></data>
   <data name="NumberFormat_Switzerland" xml:space="preserve"><value>Switzerland (de-CH)</value></data>
   <data name="Open_InUseMessage" xml:space="preserve"><value>The workspace is open on “{0}” (last reported {1}). Editing on two computers at the same time is not possible. You can open it read-only here, or first lock it or close ContractTracker there.</value></data>
@@ -345,6 +349,8 @@
   <data name="Status_SettingsNoPermission" xml:space="preserve"><value>No permission to save the local settings.</value></data>
   <data name="Status_SettingsReadFailed" xml:space="preserve"><value>Local settings could not be read; the defaults apply.</value></data>
   <data name="Status_SettingsSaveFailed" xml:space="preserve"><value>Local settings could not be saved.</value></data>
+  <data name="Status_StillInUse" xml:space="preserve"><value>Still in use on “{0}” (last reported {1}). Please lock it or close ContractTracker there and try again.</value></data>
+  <data name="Status_SwitchedToWritable" xml:space="preserve"><value>You can edit now. The current version of the workspace has been loaded.</value></data>
   <data name="Status_UnsavedChanges" xml:space="preserve"><value>There are unsaved changes. Please save or discard them first.</value></data>
   <data name="Status_WorkspaceNotFound" xml:space="preserve"><value>No workspace was found in the selected folder.</value></data>
   <data name="Status_WorkspaceReady" xml:space="preserve"><value>Encrypted workspace is ready.</value></data>

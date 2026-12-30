@@ -121,6 +121,43 @@ public sealed class WorkspaceSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task ReadOnlySession_SwitchesToWritable_OnceTheOtherComputerHasClosed()
+    {
+        var first = await ComputerA.CreateAsync(_directory, Password);
+        await using var second = await ComputerB.OpenAsync(_directory, Password, WorkspaceOpenMode.ReadOnly);
+
+        var stillInUse = await Assert.ThrowsAsync<WorkspaceInUseException>(() => second.SwitchToWritableAsync());
+        Assert.False(stillInUse.Usage.IsStale);
+        Assert.True(second.IsReadOnly);
+
+        await first.Contracts.SaveAsync(NewContract("Erfundener Vertrag von A"));
+        await first.DisposeAsync();
+
+        Assert.True(await second.SwitchToWritableAsync());
+
+        Assert.False(second.IsReadOnly);
+        Assert.Equal("ERFUNDENER-RECHNER-B", WorkspaceLock.Read(_directory)?.ComputerName);
+        Assert.Contains(await second.Contracts.ListAsync(), contract => contract.Title == "Erfundener Vertrag von A");
+        await second.Contracts.SaveAsync(NewContract("Erfundener Vertrag von B"));
+        Assert.Equal("2", await CanonicalScalarAsync("SELECT count(*) FROM contracts;"));
+    }
+
+    [Fact]
+    public async Task ReadOnlySession_TakesOverStaleUsage_OnlyWhenConfirmed()
+    {
+        await (await ComputerA.CreateAsync(_directory, Password)).DisposeAsync();
+        new WorkspaceLock("ERFUNDENER-RECHNER-A", Guid.NewGuid(), _time.GetUtcNow(), _time.GetUtcNow()).Write(_directory);
+        await using var second = await ComputerB.OpenAsync(_directory, Password, WorkspaceOpenMode.ReadOnly);
+        _time.Advance(TimeSpan.FromMinutes(16));
+
+        var stale = await Assert.ThrowsAsync<WorkspaceInUseException>(() => second.SwitchToWritableAsync());
+        Assert.True(stale.Usage.IsStale);
+
+        Assert.True(await second.SwitchToWritableAsync(takeOverStale: true));
+        Assert.False(second.IsReadOnly);
+    }
+
+    [Fact]
     public async Task ChangedElsewhere_ProducesConflict_NothingIsOverwritten()
     {
         await using var session = await ComputerA.CreateAsync(_directory, Password);

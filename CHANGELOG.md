@@ -22,6 +22,11 @@ Alle nennenswerten Änderungen an ContractTracker. Versionen folgen
   - Ist der Stand im Arbeitsbereich älter als der zuletzt auf diesem Computer
     gespeicherte (Synchronisation noch nicht fertig), öffnet die App nur lesend.
   - Integritätsprüfung beim Öffnen; „Zuletzt gespeichert" in der Seitenleiste.
+  - Lesende Sitzung erkennbar an Banner und Seitenleiste („Nur lesend"); mit „Zum
+    Bearbeiten wechseln" wird sie ohne erneute Passworteingabe schreibbar, sobald der
+    andere Computer freigegeben hat (veraltete Meldung nur nach Warnung). Dabei wird
+    der aktuelle Stand geladen; ungespeicherte Eingaben werden nur nach Rückfrage
+    verworfen.
 - **Automatische Sicherungen** (docs/03-betrieb.md):
   - Nach der ersten Änderung eines Tages, vor einer Schemaänderung und vor einer
     Konfliktentscheidung; zusätzlich „Jetzt sichern".

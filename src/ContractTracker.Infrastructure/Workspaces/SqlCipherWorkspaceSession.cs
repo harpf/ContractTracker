@@ -64,45 +64,78 @@ internal sealed class SqlCipherWorkspaceSession : IWorkspaceSession
 
     public event EventHandler? StateChanged;
 
-    /// <summary>
-    /// Schliesst das Öffnen ab: vor einer Migration sichern, migrieren, fehlende Kennungen
-    /// ergänzen und – falls schreibbar – zurückschreiben und die Nutzungsmeldung pflegen.
-    /// </summary>
+    /// <summary>Schliesst das Öffnen ab, lesend oder schreibbar.</summary>
     internal Task InitializeAsync(int schemaVersion, ReadOnlyReason readOnly, WorkspaceUsage? otherUsage, CancellationToken cancellationToken) =>
         _gate.RunExclusiveAsync(async () =>
         {
-            var changed = false;
-            if (schemaVersion < SchemaMigrations.CurrentVersion)
-            {
-                if (readOnly == ReadOnlyReason.None)
-                {
-                    await _backups.CreateFromFileAsync(_coordinator.WorkingCopyPath, BackupReason.BeforeMigration);
-                }
-
-                await SchemaMigrations.MigrateAsync(_connection, schemaVersion, _timeProvider, cancellationToken);
-                changed = true;
-            }
-
-            changed |= await EnsureMetadataAsync(cancellationToken);
-
             if (readOnly != ReadOnlyReason.None)
             {
+                // Nur für die Anzeige: Migration und Kennungen bleiben in der lokalen Kopie.
+                if (schemaVersion < SchemaMigrations.CurrentVersion)
+                {
+                    await SchemaMigrations.MigrateAsync(_connection, schemaVersion, _timeProvider, cancellationToken);
+                }
+
+                await EnsureMetadataAsync(cancellationToken);
                 await _coordinator.MakeReadOnlyAsync(readOnly, otherUsage);
                 return true;
             }
 
-            if (changed)
-            {
-                await _coordinator.WriteBackAsync();
-            }
-            else
-            {
-                _localState.Remember(Info.WorkspacePath, await WorkspaceCoordinator.ReadDataVersionAsync(_connection));
-            }
-
-            _heartbeat = _timeProvider.CreateTimer(_ => _ = RenewAsync(), null, WorkspaceLock.RenewInterval, WorkspaceLock.RenewInterval);
+            await PrepareWritableAsync(schemaVersion, cancellationToken);
             return true;
         });
+
+    public async Task<bool> SwitchToWritableAsync(bool takeOverStale = false, CancellationToken cancellationToken = default)
+    {
+        var switched = await _gate.RunExclusiveAsync(async () =>
+        {
+            if (!await _coordinator.TrySwitchToWritableAsync(takeOverStale))
+            {
+                return false;
+            }
+
+            await PrepareWritableAsync(await ReadSchemaVersionAsync(cancellationToken), cancellationToken);
+            return true;
+        });
+
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return switched;
+    }
+
+    /// <summary>
+    /// Schreibbare Sitzung vorbereiten: vor einer Migration sichern, migrieren, fehlende
+    /// Kennungen ergänzen, bei Änderungen zurückschreiben und die Nutzungsmeldung pflegen.
+    /// Läuft im Gate.
+    /// </summary>
+    private async Task PrepareWritableAsync(int schemaVersion, CancellationToken cancellationToken)
+    {
+        var changed = false;
+        if (schemaVersion < SchemaMigrations.CurrentVersion)
+        {
+            await _backups.CreateFromFileAsync(_coordinator.WorkingCopyPath, BackupReason.BeforeMigration);
+            await SchemaMigrations.MigrateAsync(_connection, schemaVersion, _timeProvider, cancellationToken);
+            changed = true;
+        }
+
+        changed |= await EnsureMetadataAsync(cancellationToken);
+        if (changed)
+        {
+            await _coordinator.WriteBackAsync();
+        }
+        else
+        {
+            _localState.Remember(Info.WorkspacePath, await WorkspaceCoordinator.ReadDataVersionAsync(_connection));
+        }
+
+        _heartbeat ??= _timeProvider.CreateTimer(_ => _ = RenewAsync(), null, WorkspaceLock.RenewInterval, WorkspaceLock.RenewInterval);
+    }
+
+    private async Task<int> ReadSchemaVersionAsync(CancellationToken cancellationToken)
+    {
+        await using var command = _connection.CreateCommand();
+        command.CommandText = "PRAGMA user_version;";
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+    }
 
     public Task<string> ResolveConflictAsync(ConflictChoice choice, CancellationToken cancellationToken = default) =>
         _gate.RunExclusiveAsync(() => _coordinator.ResolveConflictAsync(

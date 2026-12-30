@@ -75,6 +75,17 @@ public interface IWorkspaceSession : IAsyncDisposable
     /// Konfliktkopie im Ordner „Konflikte" erhalten; vorher wird gesichert.
     /// </summary>
     Task<string> ResolveConflictAsync(ConflictChoice choice, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Wechselt eine lesende Sitzung zum Bearbeiten, ohne erneute Passworteingabe: übernimmt
+    /// die Nutzungsmeldung und lädt den aktuellen Stand aus dem Arbeitsbereich. Liefert
+    /// <c>false</c>, wenn der Stand im Arbeitsbereich noch älter als der zuletzt bekannte ist.
+    /// </summary>
+    /// <exception cref="WorkspaceInUseException">
+    /// Ein anderer Computer nutzt den Arbeitsbereich noch, oder die Meldung ist veraltet und
+    /// <paramref name="takeOverStale"/> nicht gesetzt.
+    /// </exception>
+    Task<bool> SwitchToWritableAsync(bool takeOverStale = false, CancellationToken cancellationToken = default);
 }
 
 public enum ReadOnlyReason

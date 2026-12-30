@@ -104,8 +104,9 @@ Please keep these points in mind:
   add a second location, for example an external drive; it also receives a copy of the
   attachments. Try restoring a backup once, so you know it works.
 - **Use one computer at a time.** If the workspace is open on another computer,
-  ContractTracker only opens it read-only. Lock or close the app on one computer
-  before you continue on the other. With OneDrive or Dropbox, wait until the files
+  ContractTracker only opens it read-only and shows a yellow notice. Lock or close the
+  app on the other computer, then click *Switch to editing* – no need to enter the
+  password again. With OneDrive or Dropbox, wait until the files
   have finished syncing.
 - **Check calculated deadlines against the contract.** The calculation is careful and
   shows every step, but it is not legal advice. Public holidays are not taken into

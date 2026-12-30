@@ -1007,6 +1007,82 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private Task ResolveConflictAsync() => CheckConflictAsync();
 
+    /// <summary>
+    /// Lesende Sitzung zum Bearbeiten wechseln, ohne erneute Passworteingabe. Eine aktive
+    /// fremde Nutzung wird nie verdrängt; eine veraltete nur nach Warnung.
+    /// </summary>
+    [RelayCommand]
+    private async Task SwitchToWritableAsync()
+    {
+        if (_session is not { IsReadOnly: true } session)
+        {
+            return;
+        }
+
+        // Ungespeicherte Eingaben beruhen auf dem alten Stand und würden ihn sonst zurückschreiben.
+        if (Editor is { IsDirty: true } && !await _dialogs.ConfirmAsync(
+                DesktopTexts.Get("Confirm_SwitchTitle"),
+                DesktopTexts.Get("Confirm_SwitchMessage"),
+                DesktopTexts.Get("Confirm_SwitchAction")))
+        {
+            return;
+        }
+
+        IsBusy = true;
+        bool switched;
+        try
+        {
+            try
+            {
+                switched = await session.SwitchToWritableAsync();
+            }
+            catch (WorkspaceInUseException exception) when (exception.Usage.IsStale)
+            {
+                var when = exception.Usage.RenewedUtc.ToLocalTime().ToString("g", TextCulture.Current);
+                if (await _dialogs.ChooseAsync(
+                        DesktopTexts.Get("Open_StaleTitle"),
+                        DesktopTexts.Format("Open_StaleMessage", exception.Usage.ComputerName, when),
+                        [DesktopTexts.Get("Open_TakeOver")]) != 0)
+                {
+                    return;
+                }
+
+                switched = await session.SwitchToWritableAsync(takeOverStale: true);
+            }
+        }
+        catch (WorkspaceInUseException exception)
+        {
+            StatusMessage = DesktopTexts.Format(
+                "Status_StillInUse",
+                exception.Usage.ComputerName,
+                exception.Usage.RenewedUtc.ToLocalTime().ToString("g", TextCulture.Current));
+            RefreshWorkspaceStatus();
+            return;
+        }
+        catch (WorkspaceException exception)
+        {
+            StatusMessage = exception.Message;
+            RefreshWorkspaceStatus();
+            return;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        var openId = Editor?.ContractId;
+        Editor = null;
+        await ReloadContractsAsync();
+        if (openId is { } id && _contracts.FirstOrDefault(contract => contract.Id == id) is { } stored)
+        {
+            await OpenEditorAsync(stored, isNew: false);
+        }
+
+        RefreshWorkspaceStatus();
+        await RefreshBackupsAsync();
+        StatusMessage = switched ? DesktopTexts.Get("Status_SwitchedToWritable") : WorkspaceNotice;
+    }
+
     // Sicherungen
     public ObservableCollection<BackupRowViewModel> Backups { get; } = [];
 
