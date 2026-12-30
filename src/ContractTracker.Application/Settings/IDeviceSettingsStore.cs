@@ -11,7 +11,8 @@ public interface IDeviceSettingsStore
 
 public sealed record DeviceSettings(
     NumberFormatPreference NumberFormat,
-    string? LastWorkspacePath = null)
+    string? LastWorkspacePath = null,
+    ContractTracker.Domain.Localization.AppLanguage? Language = null)
 {
     public static DeviceSettings Default { get; } = new(NumberFormatPreference.Switzerland);
 }

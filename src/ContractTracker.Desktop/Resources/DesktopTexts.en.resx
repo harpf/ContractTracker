@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Tagline" xml:space="preserve"><value>Contracts at a glance</value></data>
+  <data name="App_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Attachment_Added" xml:space="preserve"><value>{0} · added {1}</value></data>
+  <data name="Attachment_Missing" xml:space="preserve"><value>⚠ File missing from the workspace · {0}</value></data>
+  <data name="Calendar_FileNameAll" xml:space="preserve"><value>contracttracker-notice-deadlines</value></data>
+  <data name="Calendar_FileNameOne" xml:space="preserve"><value>contracttracker-notice-deadline</value></data>
+  <data name="Color_Amber" xml:space="preserve"><value>Ochre</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Color_Rose" xml:space="preserve"><value>Rose</value></data>
+  <data name="Color_Slate" xml:space="preserve"><value>Grey</value></data>
+  <data name="Color_Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Color_Violet" xml:space="preserve"><value>Violet</value></data>
+  <data name="Common_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Common_Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Common_DeleteEllipsis" xml:space="preserve"><value>Delete …</value></data>
+  <data name="Common_Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Common_ExportEllipsis" xml:space="preserve"><value>Export …</value></data>
+  <data name="Common_Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Common_NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Common_NotSetShort" xml:space="preserve"><value>not set</value></data>
+  <data name="Common_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Common_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Common_RemoveEllipsis" xml:space="preserve"><value>Remove …</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Confirm_DeleteCategoryAction" xml:space="preserve"><value>Delete</value></data>
+  <data name="Confirm_DeleteCategoryMessage" xml:space="preserve"><value>“{0}” will be deleted and removed from all contracts.</value></data>
+  <data name="Confirm_DeleteCategoryTitle" xml:space="preserve"><value>Delete category?</value></data>
+  <data name="Confirm_DeleteFileAction" xml:space="preserve"><value>Remove permanently</value></data>
+  <data name="Confirm_DeleteFileMessage" xml:space="preserve"><value>“{0}” will be removed from the workspace immediately and permanently.</value></data>
+  <data name="Confirm_DeleteFileTitle" xml:space="preserve"><value>Remove file?</value></data>
+  <data name="Confirm_DiscardAction" xml:space="preserve"><value>Discard</value></data>
+  <data name="Confirm_DiscardMessage" xml:space="preserve"><value>All unsaved changes to this contract will be lost.</value></data>
+  <data name="Confirm_DiscardTitle" xml:space="preserve"><value>Discard changes?</value></data>
+  <data name="Confirm_RemoveAction" xml:space="preserve"><value>Remove</value></data>
+  <data name="Confirm_RemoveCostMessage" xml:space="preserve"><value>“{0}” will be removed from this contract when you save.</value></data>
+  <data name="Confirm_RemoveCostTitle" xml:space="preserve"><value>Remove cost item?</value></data>
+  <data name="Confirm_RemoveWarrantyMessage" xml:space="preserve"><value>“{0}” will be removed from the warranty history when you save.</value></data>
+  <data name="Confirm_RemoveWarrantyTitle" xml:space="preserve"><value>Remove warranty entry?</value></data>
+  <data name="Confirm_RenewalAction" xml:space="preserve"><value>Apply</value></data>
+  <data name="Confirm_RenewalMessage" xml:space="preserve"><value>The term will be set to {0} to {1}. Once you save, the previous term remains visible in the change history.</value></data>
+  <data name="Confirm_RenewalTitle" xml:space="preserve"><value>Apply the next term?</value></data>
+  <data name="Confirm_UpdateAction" xml:space="preserve"><value>Install and restart</value></data>
+  <data name="Confirm_UpdateMessage" xml:space="preserve"><value>ContractTracker will download the new version, lock the workspace and restart. Your data stays unchanged.</value></data>
+  <data name="Confirm_UpdateTitle" xml:space="preserve"><value>Install update?</value></data>
+  <data name="Contracts_Counts" xml:space="preserve"><value>{0} current · {1} historical</value></data>
+  <data name="Contracts_Locked" xml:space="preserve"><value>🔒 Please unlock the workspace in Settings first.</value></data>
+  <data name="Contracts_New" xml:space="preserve"><value>＋ New contract</value></data>
+  <data name="Contracts_SaveFirst" xml:space="preserve"><value>Save or discard first to open another contract.</value></data>
+  <data name="Contracts_Search" xml:space="preserve"><value>Search …</value></data>
+  <data name="Contracts_SearchTip" xml:space="preserve"><value>Searches partner, title and category</value></data>
+  <data name="Contracts_SelectHint" xml:space="preserve"><value>Select a contract from the list or create a new one.</value></data>
+  <data name="Deadline_Contradictory" xml:space="preserve"><value>⚠ Contradictory information</value></data>
+  <data name="Deadline_InDays" xml:space="preserve"><value>📅 In {0} days – {1}{2}</value></data>
+  <data name="Deadline_Incomplete" xml:space="preserve"><value>⚠ Incomplete – missing: {0}</value></data>
+  <data name="Deadline_ManualSuffix" xml:space="preserve"><value> (manual)</value></data>
+  <data name="Deadline_NotApplicable" xml:space="preserve"><value>– No cancellation needed</value></data>
+  <data name="Deadline_OverdueDay" xml:space="preserve"><value>⛔ Overdue by 1 day – {0}{1}</value></data>
+  <data name="Deadline_OverdueDays" xml:space="preserve"><value>⛔ Overdue by {0} days – {1}{2}</value></data>
+  <data name="Deadline_Today" xml:space="preserve"><value>⏰ Today – {0}{1}</value></data>
+  <data name="Deadline_Tomorrow" xml:space="preserve"><value>⏰ Tomorrow – {0}{1}</value></data>
+  <data name="Dialog_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Editor_AddEntry" xml:space="preserve"><value>Add entry</value></data>
+  <data name="Editor_AddFiles" xml:space="preserve"><value>＋ Add files …</value></data>
+  <data name="Editor_ApplyRenewal" xml:space="preserve"><value>Apply next term</value></data>
+  <data name="Editor_CardBrand" xml:space="preserve"><value>Card type</value></data>
+  <data name="Editor_CardBrandPlaceholder" xml:space="preserve"><value>e.g. Visa</value></data>
+  <data name="Editor_CardExpiryMonth" xml:space="preserve"><value>Expiry month</value></data>
+  <data name="Editor_CardExpiryYear" xml:space="preserve"><value>Expiry year</value></data>
+  <data name="Editor_CardHolder" xml:space="preserve"><value>Holder</value></data>
+  <data name="Editor_CardLastFour" xml:space="preserve"><value>Last 4 digits</value></data>
+  <data name="Editor_CardMonthPlaceholder" xml:space="preserve"><value>MM</value></data>
+  <data name="Editor_CardPrivacy" xml:space="preserve"><value>🔒 Only the card type, holder, last 4 digits and expiry date are stored. ContractTracker never stores the full card number or the security code (CVV).</value></data>
+  <data name="Editor_CardYearPlaceholder" xml:space="preserve"><value>YYYY</value></data>
+  <data name="Editor_CategoryTip" xml:space="preserve"><value>Click to assign or remove</value></data>
+  <data name="Editor_ChangeLog" xml:space="preserve"><value>Change history</value></data>
+  <data name="Editor_ContractNumber" xml:space="preserve"><value>Contract number</value></data>
+  <data name="Editor_CostAmountInvalid" xml:space="preserve"><value>The amount does not match the selected number format.</value></data>
+  <data name="Editor_CostDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="Editor_CostNeedsDescription" xml:space="preserve"><value>Please enter a description.</value></data>
+  <data name="Editor_Costs" xml:space="preserve"><value>Costs</value></data>
+  <data name="Editor_CurrencyTip" xml:space="preserve"><value>Type to jump to a currency, e.g. “E” for EUR</value></data>
+  <data name="Editor_Deadline" xml:space="preserve"><value>Cancellation deadline</value></data>
+  <data name="Editor_EndLastDay" xml:space="preserve"><value>End (last day)</value></data>
+  <data name="Editor_ExportAll" xml:space="preserve"><value>Export all …</value></data>
+  <data name="Editor_ExportIcs" xml:space="preserve"><value>Deadline as ICS</value></data>
+  <data name="Editor_FieldCardMonth" xml:space="preserve"><value>Card expiry month</value></data>
+  <data name="Editor_FieldCardYear" xml:space="preserve"><value>Card expiry year</value></data>
+  <data name="Editor_FieldNoticePeriod" xml:space="preserve"><value>Notice period</value></data>
+  <data name="Editor_FieldRenewalPeriod" xml:space="preserve"><value>Renewal period</value></data>
+  <data name="Editor_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Editor_FilesHint" xml:space="preserve"><value>Stored encrypted in the “Anhaenge” folder next to the database. Adding and removing take effect immediately.</value></data>
+  <data name="Editor_General" xml:space="preserve"><value>General</value></data>
+  <data name="Editor_HeadingEdit" xml:space="preserve"><value>Edit contract</value></data>
+  <data name="Editor_HeadingNew" xml:space="preserve"><value>New contract</value></data>
+  <data name="Editor_ManualHeader" xml:space="preserve"><value>Manual cancellation deadline (deviation with reason)</value></data>
+  <data name="Editor_ManualHint" xml:space="preserve"><value>Only use this if the contract specifies a different date than the calculation. The reason is recorded.</value></data>
+  <data name="Editor_ManualReasonMissing" xml:space="preserve"><value>The manual deadline still needs a reason; it cannot be saved without one.</value></data>
+  <data name="Editor_ManualReasonPlaceholder" xml:space="preserve"><value>Reason, e.g. contract clause</value></data>
+  <data name="Editor_NoCategories" xml:space="preserve"><value>No categories yet – create them in Settings.</value></data>
+  <data name="Editor_NoFiles" xml:space="preserve"><value>No files attached yet.</value></data>
+  <data name="Editor_NoManualDeadline" xml:space="preserve"><value>No manual deadline</value></data>
+  <data name="Editor_NotSavedYet" xml:space="preserve"><value>Not saved yet.</value></data>
+  <data name="Editor_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Editor_Notice" xml:space="preserve"><value>Cancellation</value></data>
+  <data name="Editor_NoticePeriod" xml:space="preserve"><value>Notice period</value></data>
+  <data name="Editor_OpenEnded" xml:space="preserve"><value>Open-ended (no end date)</value></data>
+  <data name="Editor_PartnerPlaceholder" xml:space="preserve"><value>Name of the contract partner</value></data>
+  <data name="Editor_PartnerRequired" xml:space="preserve"><value>Partner *</value></data>
+  <data name="Editor_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Editor_PaymentMethod" xml:space="preserve"><value>Payment method</value></data>
+  <data name="Editor_PaymentNote" xml:space="preserve"><value>Payment note</value></data>
+  <data name="Editor_PaymentNotePlaceholder" xml:space="preserve"><value>e.g. charged on the first of each month</value></data>
+  <data name="Editor_Reference" xml:space="preserve"><value>Refers to</value></data>
+  <data name="Editor_ReferenceDate" xml:space="preserve"><value>Reference date</value></data>
+  <data name="Editor_Renewal" xml:space="preserve"><value>Renewal</value></data>
+  <data name="Editor_RenewalMissing" xml:space="preserve"><value>A proposal needs the end of term and the renewal period.</value></data>
+  <data name="Editor_RenewalPeriod" xml:space="preserve"><value>Duration</value></data>
+  <data name="Editor_RenewalProposal" xml:space="preserve"><value>The next term would be {0} to {1}. It is only applied after you confirm.</value></data>
+  <data name="Editor_RenewalType" xml:space="preserve"><value>Type</value></data>
+  <data name="Editor_Resolved" xml:space="preserve"><value>resolved</value></data>
+  <data name="Editor_SaveBeforeFiles" xml:space="preserve"><value>Please save the contract first, then you can attach files.</value></data>
+  <data name="Editor_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Editor_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Editor_Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Editor_Term" xml:space="preserve"><value>Term</value></data>
+  <data name="Editor_TitlePlaceholder" xml:space="preserve"><value>e.g. software licence</value></data>
+  <data name="Editor_TitleRequired" xml:space="preserve"><value>Title *</value></data>
+  <data name="Editor_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Editor_Unsaved" xml:space="preserve"><value>● Unsaved changes</value></data>
+  <data name="Editor_Warranty" xml:space="preserve"><value>Warranty</value></data>
+  <data name="Editor_WarrantyEmpty" xml:space="preserve"><value>No entries yet, e.g. complaints, repairs or replacements.</value></data>
+  <data name="Editor_WarrantyEnd" xml:space="preserve"><value>Warranty until (last day)</value></data>
+  <data name="Editor_WarrantyHistory" xml:space="preserve"><value>Warranty history</value></data>
+  <data name="Editor_WarrantyNeedsDate" xml:space="preserve"><value>Please choose a date for the entry.</value></data>
+  <data name="Editor_WarrantyPlaceholder" xml:space="preserve"><value>What happened? e.g. complaint reported</value></data>
+  <data name="Editor_WarrantyStart" xml:space="preserve"><value>Warranty from</value></data>
+  <data name="Editor_WholeNumber" xml:space="preserve"><value>{0}: please enter a whole number.</value></data>
+  <data name="Editor_WholeNumberRange" xml:space="preserve"><value>{0}: please enter a whole number between 1 and 1000.</value></data>
+  <data name="Expiry_Card" xml:space="preserve"><value>Card</value></data>
+  <data name="Expiry_EndsToday" xml:space="preserve"><value>⏰ {0} ends today ({1})</value></data>
+  <data name="Expiry_ExpiredDay" xml:space="preserve"><value>⛔ {0} expired 1 day ago ({1})</value></data>
+  <data name="Expiry_ExpiredDays" xml:space="preserve"><value>⛔ {0} expired {1} days ago ({2})</value></data>
+  <data name="Expiry_ValidUntil" xml:space="preserve"><value>📅 {0} valid until {1} · {2} left</value></data>
+  <data name="Expiry_Warranty" xml:space="preserve"><value>Warranty</value></data>
+  <data name="Filter_All" xml:space="preserve"><value>All</value></data>
+  <data name="Filter_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="Filter_Historical" xml:space="preserve"><value>Historical</value></data>
+  <data name="Interval_HalfYearly" xml:space="preserve"><value>Half-yearly</value></data>
+  <data name="Interval_Monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Interval_OneTime" xml:space="preserve"><value>One-off</value></data>
+  <data name="Interval_PerEvent" xml:space="preserve"><value>Per event</value></data>
+  <data name="Interval_Quarterly" xml:space="preserve"><value>Quarterly</value></data>
+  <data name="Interval_Yearly" xml:space="preserve"><value>Yearly</value></data>
+  <data name="Log_Action_Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Log_Action_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Log_Action_FileAdded" xml:space="preserve"><value>File added</value></data>
+  <data name="Log_Action_FileRemoved" xml:space="preserve"><value>File removed</value></data>
+  <data name="Log_Empty" xml:space="preserve"><value>empty</value></data>
+  <data name="Log_Field_Card" xml:space="preserve"><value>Card</value></data>
+  <data name="Log_Field_ManualDeadline" xml:space="preserve"><value>Manual notice deadline</value></data>
+  <data name="Log_Field_ManualReason" xml:space="preserve"><value>Reason for manual deadline</value></data>
+  <data name="Log_Field_NoticePeriod" xml:space="preserve"><value>Notice period</value></data>
+  <data name="Log_Field_NoticeReference" xml:space="preserve"><value>Notice period relative to</value></data>
+  <data name="Log_Field_NoticeReferenceDate" xml:space="preserve"><value>Reference date</value></data>
+  <data name="Log_Field_OpenEnded" xml:space="preserve"><value>Open-ended</value></data>
+  <data name="Log_Field_PaymentMethod" xml:space="preserve"><value>Payment method</value></data>
+  <data name="Log_Field_RenewalPeriod" xml:space="preserve"><value>Renewal period</value></data>
+  <data name="Log_Field_RenewalType" xml:space="preserve"><value>Renewal type</value></data>
+  <data name="Log_Field_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Log_Field_TermEnd" xml:space="preserve"><value>End of term</value></data>
+  <data name="Log_Field_TermStart" xml:space="preserve"><value>Start of term</value></data>
+  <data name="Log_Field_WarrantyEnd" xml:space="preserve"><value>Warranty end</value></data>
+  <data name="Log_Field_WarrantyStart" xml:space="preserve"><value>Warranty start</value></data>
+  <data name="Log_No" xml:space="preserve"><value>no</value></data>
+  <data name="Log_Reason" xml:space="preserve"><value> · Reason: {0}</value></data>
+  <data name="Log_Yes" xml:space="preserve"><value>yes</value></data>
+  <data name="Nav_Contracts" xml:space="preserve"><value>Contracts</value></data>
+  <data name="Nav_Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_UpdateAvailable" xml:space="preserve"><value>⬆ Update available</value></data>
+  <data name="Nav_Workspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="NumberFormat_Germany" xml:space="preserve"><value>Germany (de-DE)</value></data>
+  <data name="NumberFormat_Switzerland" xml:space="preserve"><value>Switzerland (de-CH)</value></data>
+  <data name="Overview_Cards" xml:space="preserve"><value>Payment cards</value></data>
+  <data name="Overview_CardsHint" xml:space="preserve"><value>When a card expires, payments fail. Update it with the provider in good time.</value></data>
+  <data name="Overview_CostsHint" xml:space="preserve"><value>Active and planned contracts, per currency and tax status. Excludes one-off and per-event items.</value></data>
+  <data name="Overview_CostsTitle" xml:space="preserve"><value>Recurring costs</value></data>
+  <data name="Overview_DeadlinesHint" xml:space="preserve"><value>Last day on which the notice must reach the partner. Public holidays are not checked.</value></data>
+  <data name="Overview_DeadlinesTitle" xml:space="preserve"><value>Cancellation deadlines by urgency</value></data>
+  <data name="Overview_DoubleClickTip" xml:space="preserve"><value>Double-click to open the contract</value></data>
+  <data name="Overview_ExportAll" xml:space="preserve"><value>Export all deadlines as ICS</value></data>
+  <data name="Overview_GoToSettings" xml:space="preserve"><value>Go to Settings</value></data>
+  <data name="Overview_Incomplete" xml:space="preserve"><value>⚠ Incomplete or contradictory</value></data>
+  <data name="Overview_LockedText" xml:space="preserve"><value>Contracts are shown once the workspace is unlocked. Choose the workspace and password in Settings.</value></data>
+  <data name="Overview_LockedTitle" xml:space="preserve"><value>🔒 Workspace locked</value></data>
+  <data name="Overview_NoCards" xml:space="preserve"><value>No current contract has a card with an expiry date.</value></data>
+  <data name="Overview_NoContracts" xml:space="preserve"><value>No contracts yet.</value></data>
+  <data name="Overview_NoCosts" xml:space="preserve"><value>No recurring costs yet.</value></data>
+  <data name="Overview_NoRunning" xml:space="preserve"><value>No running contracts.</value></data>
+  <data name="Overview_NoWarranties" xml:space="preserve"><value>No contract has a warranty end date.</value></data>
+  <data name="Overview_Overdue" xml:space="preserve"><value>⛔ Overdue cancellation deadlines</value></data>
+  <data name="Overview_PerMonth" xml:space="preserve"><value>per month</value></data>
+  <data name="Overview_PerYear" xml:space="preserve"><value>per year</value></data>
+  <data name="Overview_Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Overview_Subtitle" xml:space="preserve"><value>Cancellation deadlines and recurring costs of all contracts.</value></data>
+  <data name="Overview_TimelineLegend" xml:space="preserve"><value>Bar: remaining term from today. Red line: last day for the notice to be received. Arrow: runs beyond the selected range. Pale: open-ended.</value></data>
+  <data name="Overview_TimelineTitle" xml:space="preserve"><value>Terms by category</value></data>
+  <data name="Overview_Warranties" xml:space="preserve"><value>Warranties</value></data>
+  <data name="Payment_CreditCard" xml:space="preserve"><value>Credit card</value></data>
+  <data name="Payment_DebitCard" xml:space="preserve"><value>Debit card</value></data>
+  <data name="Payment_DirectDebit" xml:space="preserve"><value>Direct debit</value></data>
+  <data name="Payment_Invoice" xml:space="preserve"><value>Invoice</value></data>
+  <data name="Payment_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Payment_PayPal" xml:space="preserve"><value>PayPal</value></data>
+  <data name="Picker_AttachFiles" xml:space="preserve"><value>Attach files to the contract</value></data>
+  <data name="Picker_CalendarFileType" xml:space="preserve"><value>iCalendar file</value></data>
+  <data name="Picker_ExportCalendar" xml:space="preserve"><value>Export notice deadlines as a calendar file</value></data>
+  <data name="Picker_ExportFile" xml:space="preserve"><value>Export decrypted file</value></data>
+  <data name="Picker_ExportFolder" xml:space="preserve"><value>Choose a destination folder for the files</value></data>
+  <data name="Picker_WorkspaceFolder" xml:space="preserve"><value>Choose a folder for the workspace</value></data>
+  <data name="Reference_EndOfTerm" xml:space="preserve"><value>at the end of the term</value></data>
+  <data name="Reference_SpecificDate" xml:space="preserve"><value>to a fixed date</value></data>
+  <data name="Renewal_Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Renewal_ConfirmationRequired" xml:space="preserve"><value>Only after confirmation</value></data>
+  <data name="Renewal_None" xml:space="preserve"><value>No renewal</value></data>
+  <data name="Settings_CategoriesHint" xml:space="preserve"><value>Create categories here once and assign them to contracts with a click. A contract can have several categories.</value></data>
+  <data name="Settings_CategoryNamePlaceholder" xml:space="preserve"><value>Name of the new category</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Check for updates now</value></data>
+  <data name="Settings_ChooseFolder" xml:space="preserve"><value>Choose folder …</value></data>
+  <data name="Settings_Create" xml:space="preserve"><value>Create new</value></data>
+  <data name="Settings_CreateCategory" xml:space="preserve"><value>Create</value></data>
+  <data name="Settings_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Settings_FolderPlaceholder" xml:space="preserve"><value>Path to the workspace folder</value></data>
+  <data name="Settings_InstallUpdate" xml:space="preserve"><value>Install update and restart</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language · Sprache</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Applies to this computer only. The interface switches immediately.</value></data>
+  <data name="Settings_NoCategories" xml:space="preserve"><value>No categories yet.</value></data>
+  <data name="Settings_NumberFormat" xml:space="preserve"><value>Number format</value></data>
+  <data name="Settings_NumberFormatHint" xml:space="preserve"><value>Applies to this computer only and changes display and input, not stored values.</value></data>
+  <data name="Settings_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Settings_PasswordHint" xml:space="preserve"><value>At least 12 characters when creating. The password is not stored; without it the data cannot be recovered.</value></data>
+  <data name="Settings_PasswordPlaceholder" xml:space="preserve"><value>Workspace password</value></data>
+  <data name="Settings_ShowPassword" xml:space="preserve"><value>Show password</value></data>
+  <data name="Settings_UpdatesHint" xml:space="preserve"><value>Updates come from the public GitHub releases. The app checks on start and only installs after you confirm. Uninstall via Windows Settings → Apps; your workspace, attachments and settings are kept.</value></data>
+  <data name="Settings_UpdatesTitle" xml:space="preserve"><value>Version and updates</value></data>
+  <data name="Settings_WorkspaceHint" xml:space="preserve"><value>The folder can be local, in OneDrive/Dropbox or on a mounted network share. Important: never open the workspace on two computers at the same time – protection against this is not built in yet.</value></data>
+  <data name="Settings_WorkspaceTitle" xml:space="preserve"><value>Encrypted workspace</value></data>
+  <data name="Span_Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Span_Months" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Span_OneDay" xml:space="preserve"><value>1 day</value></data>
+  <data name="Span_OneMonth" xml:space="preserve"><value>1 month</value></data>
+  <data name="Span_OneYear" xml:space="preserve"><value>1 year</value></data>
+  <data name="Span_Years" xml:space="preserve"><value>{0} years</value></data>
+  <data name="Status_AlreadyOpenDirty" xml:space="preserve"><value>This contract is already open and has unsaved changes.</value></data>
+  <data name="Status_CalendarExported" xml:space="preserve"><value>{0} deadline(s) exported. The file can be imported into Outlook or Apple Calendar.</value></data>
+  <data name="Status_CategoryCreated" xml:space="preserve"><value>Category “{0}” created.</value></data>
+  <data name="Status_CategoryDeleted" xml:space="preserve"><value>Category “{0}” deleted and removed from all contracts.</value></data>
+  <data name="Status_ContractIncomplete" xml:space="preserve"><value>The contract has not been fully entered yet.</value></data>
+  <data name="Status_ContractNotFound" xml:space="preserve"><value>The contract was not found.</value></data>
+  <data name="Status_Discarded" xml:space="preserve"><value>Changes discarded.</value></data>
+  <data name="Status_ExportCancelled" xml:space="preserve"><value>Export cancelled.</value></data>
+  <data name="Status_ExportFailed" xml:space="preserve"><value>Export failed: {0}</value></data>
+  <data name="Status_FileExported" xml:space="preserve"><value>“{0}” exported.</value></data>
+  <data name="Status_FileNotOpened" xml:space="preserve"><value>“{0}” could not be opened with any program.</value></data>
+  <data name="Status_FileOpened" xml:space="preserve"><value>“{0}” opened. The decrypted viewing copy is removed when you lock or close the app.</value></data>
+  <data name="Status_FileRemoved" xml:space="preserve"><value>“{0}” removed.</value></data>
+  <data name="Status_FilesAttached" xml:space="preserve"><value>{0} file(s) attached and encrypted.</value></data>
+  <data name="Status_FilesAttachedPartly" xml:space="preserve"><value>{0} file(s) attached. Not attached: {1}</value></data>
+  <data name="Status_FilesExported" xml:space="preserve"><value>{0} file(s) decrypted and exported to {1}.</value></data>
+  <data name="Status_FilesExportedPartly" xml:space="preserve"><value>{0} file(s) exported. Errors: {1}</value></data>
+  <data name="Status_FolderNoPermission" xml:space="preserve"><value>No permission for the selected folder.</value></data>
+  <data name="Status_LanguageChanged" xml:space="preserve"><value>Language switched to English.</value></data>
+  <data name="Status_Locked" xml:space="preserve"><value>Workspace locked.</value></data>
+  <data name="Status_NoCalendarDeadlines" xml:space="preserve"><value>There are no contracts with a confirmed notice deadline.</value></data>
+  <data name="Status_NoContractDeadline" xml:space="preserve"><value>There is no confirmed notice deadline for this contract.</value></data>
+  <data name="Status_NotSaved" xml:space="preserve"><value>Not saved: {0}</value></data>
+  <data name="Status_NumberFormatChanged" xml:space="preserve"><value>Number format changed to {0}.</value></data>
+  <data name="Status_Ready" xml:space="preserve"><value>Ready.</value></data>
+  <data name="Status_SaveBeforeAttach" xml:space="preserve"><value>Please save the contract before attaching files.</value></data>
+  <data name="Status_SaveBeforeCalendar" xml:space="preserve"><value>Please save first so that the calendar entry matches the saved contract.</value></data>
+  <data name="Status_Saved" xml:space="preserve"><value>“{0}” saved.</value></data>
+  <data name="Status_SettingsLoaded" xml:space="preserve"><value>Local settings loaded. Please unlock the workspace.</value></data>
+  <data name="Status_SettingsNoPermission" xml:space="preserve"><value>No permission to save the local settings.</value></data>
+  <data name="Status_SettingsReadFailed" xml:space="preserve"><value>Local settings could not be read; the defaults apply.</value></data>
+  <data name="Status_SettingsSaveFailed" xml:space="preserve"><value>Local settings could not be saved.</value></data>
+  <data name="Status_UnsavedChanges" xml:space="preserve"><value>There are unsaved changes. Please save or discard them first.</value></data>
+  <data name="Status_WorkspaceNotFound" xml:space="preserve"><value>No workspace was found in the selected folder.</value></data>
+  <data name="Status_WorkspaceReady" xml:space="preserve"><value>Encrypted workspace is ready.</value></data>
+  <data name="Tax_Gross" xml:space="preserve"><value>Gross</value></data>
+  <data name="Tax_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Tax_Unspecified" xml:space="preserve"><value>Not specified</value></data>
+  <data name="Timeline_Contracts" xml:space="preserve"><value>{0} contracts</value></data>
+  <data name="Timeline_EndUnknown" xml:space="preserve"><value>⚠ End of term not yet set</value></data>
+  <data name="Timeline_EndsToday" xml:space="preserve"><value>Ends today ({0})</value></data>
+  <data name="Timeline_Months" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Timeline_NextEnd" xml:space="preserve"><value>next end of term {0}</value></data>
+  <data name="Timeline_NoEnd" xml:space="preserve"><value>no end of term entered</value></data>
+  <data name="Timeline_Notice" xml:space="preserve"><value>Notice: {0}</value></data>
+  <data name="Timeline_OneContract" xml:space="preserve"><value>1 contract</value></data>
+  <data name="Timeline_OpenEnded" xml:space="preserve"><value>Open-ended</value></data>
+  <data name="Timeline_PhraseIn" xml:space="preserve"><value>in {0} ({1})</value></data>
+  <data name="Timeline_PhraseToday" xml:space="preserve"><value>today</value></data>
+  <data name="Timeline_Remaining" xml:space="preserve"><value>{0} left · until {1}</value></data>
+  <data name="Timeline_Renews" xml:space="preserve"><value> · ↻ renews automatically</value></data>
+  <data name="Timeline_Starts" xml:space="preserve"><value> · starts {0}</value></data>
+  <data name="Timeline_Terminated" xml:space="preserve"><value> · cancelled</value></data>
+  <data name="Timeline_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Unit_Days" xml:space="preserve"><value>days</value></data>
+  <data name="Unit_Months" xml:space="preserve"><value>months</value></data>
+  <data name="Unit_Weeks" xml:space="preserve"><value>weeks</value></data>
+  <data name="Unit_Years" xml:space="preserve"><value>years</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Version {0} is available (installed: {1}).</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Could not check for updates (no connection to GitHub?): {0}</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading update …</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Update failed: {0}</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Installing update …</value></data>
+  <data name="Update_NotChecked" xml:space="preserve"><value>Not checked yet.</value></data>
+  <data name="Update_NotInstalled" xml:space="preserve"><value>This app is not running from an installation (for example when started from the development environment). Updates are only available for the installed version.</value></data>
+  <data name="Update_SaveFirst" xml:space="preserve"><value>Please save or discard your open changes before updating.</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>ContractTracker {0} is up to date.</value></data>
+  <data name="Warranty_NoOpenCases" xml:space="preserve"><value>No open warranty cases.</value></data>
+  <data name="Warranty_OneOpenCase" xml:space="preserve"><value>⚠ 1 open warranty case</value></data>
+  <data name="Warranty_OneOpenSuffix" xml:space="preserve"><value> · 1 open warranty case</value></data>
+  <data name="Warranty_OpenCases" xml:space="preserve"><value>⚠ {0} open warranty cases</value></data>
+  <data name="Warranty_OpenSuffix" xml:space="preserve"><value> · {0} open warranty cases</value></data>
+  <data name="Workspace_Locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="Workspace_Unlocked" xml:space="preserve"><value>Unlocked · schema {0} · {1}</value></data>
+</root>

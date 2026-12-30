@@ -4,6 +4,35 @@ Alle nennenswerten Änderungen an ContractTracker. Versionen folgen
 [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in
 `Directory.Build.props`; der Ablauf ist in `docs/04-release.md` beschrieben.
 
+## [Unveröffentlicht]
+
+### Neu
+
+- Garantie je Vertrag mit Beginn, Ende und Garantieverlauf (Einträge mit Datum,
+  Beschreibung und Status „erledigt").
+- Zahlungsart je Vertrag; bei Kartenzahlung nur Kartentyp, Inhaber, letzte 4 Ziffern und
+  Ablaufdatum. Vollständige Kartennummern werden erkannt und nicht gespeichert.
+- Übersicht mit ablaufenden Garantien, offenen Garantiefällen und ablaufenden Karten.
+- Einheitlicher Bestätigungsdialog für folgenreiche Aktionen (Verwerfen, Entfernen,
+  Laufzeit übernehmen, Kategorie löschen, Update installieren).
+- Oberfläche auf Deutsch und Englisch. Ohne gespeicherte Wahl startet die App auf
+  Deutsch, wenn Windows deutsch ist, sonst auf Englisch. Umschalten unter
+  *Einstellungen → Sprache · Language* wirkt sofort, auch bei geöffnetem Vertrag mit
+  ungespeicherten Änderungen. Meldungen der Fachlogik, Rechenweg, Datumsformat,
+  Währungsnamen und Update-Meldungen folgen der gewählten Sprache.
+- Das Änderungsprotokoll bleibt auf Deutsch gespeichert und wird beim Anzeigen
+  übersetzt; bestehende Einträge erscheinen damit ebenfalls auf Englisch.
+- Tests für die Sprachdateien: gleiche Schlüssel und Platzhalter in beiden Sprachen,
+  keine leeren Texte, kein „ß", jeder im Code verwendete Schlüssel existiert.
+- Englische Code Signing Policy (`CODE_SIGNING_POLICY.md`) und Privacy Policy
+  (`PRIVACY.md`) als Grundlage für den Antrag auf kostenloses Code Signing bei der
+  SignPath Foundation; im README verlinkt.
+
+### Behoben
+
+- „Verwerfen" stellte den gespeicherten Stand nicht wieder her, wenn ungespeicherte
+  Änderungen vorlagen.
+
 ## [0.5.0] – 2026-12-18
 
 Erste installierbare Version. Noch vor Abschluss von Phase 0: nur mit erfundenen Daten

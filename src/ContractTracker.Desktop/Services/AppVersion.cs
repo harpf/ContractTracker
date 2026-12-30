@@ -19,7 +19,7 @@ public static class AppVersion
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         if (string.IsNullOrWhiteSpace(informational))
         {
-            return typeof(AppVersion).Assembly.GetName().Version?.ToString(3) ?? "unbekannt";
+            return typeof(AppVersion).Assembly.GetName().Version?.ToString(3) ?? "?";
         }
 
         var plus = informational.IndexOf('+', System.StringComparison.Ordinal);

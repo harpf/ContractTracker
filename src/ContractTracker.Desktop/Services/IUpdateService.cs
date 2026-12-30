@@ -8,9 +8,15 @@ public enum UpdateCheckState
     Available,
     NotInstalled,
     Failed,
+    Installing,
+    InstallFailed,
 }
 
-public sealed record UpdateCheckResult(UpdateCheckState State, string Message, string? AvailableVersion = null);
+/// <summary>
+/// Ergebnis ohne fertigen Text: Die Oberfläche formuliert die Meldung in der App-Sprache
+/// und kann sie beim Sprachwechsel neu aufbauen.
+/// </summary>
+public sealed record UpdateCheckResult(UpdateCheckState State, string? AvailableVersion = null, string? ErrorDetail = null);
 
 /// <summary>Prüft und installiert Updates. Es wird nie ohne Bestätigung installiert.</summary>
 public interface IUpdateService
@@ -18,5 +24,5 @@ public interface IUpdateService
     Task<UpdateCheckResult> CheckAsync();
 
     /// <summary>Lädt die gefundene Version und startet die App damit neu. Kehrt nur bei Fehlern zurück.</summary>
-    Task<string> DownloadAndRestartAsync();
+    Task<UpdateCheckResult> DownloadAndRestartAsync();
 }

@@ -1,3 +1,5 @@
+using ContractTracker.Domain.Localization;
+
 namespace ContractTracker.Domain.Costs;
 
 public sealed record CostItem
@@ -49,12 +51,12 @@ public sealed record CostItem
     {
         if (string.IsNullOrWhiteSpace(description))
         {
-            throw new ArgumentException("Beschreibung ist erforderlich.", nameof(description));
+            throw new ArgumentException(DomainTexts.Get("Cost.Error.DescriptionRequired"), nameof(description));
         }
 
         if (amount < 0)
         {
-            throw new ArgumentException("Betrag darf nicht negativ sein.", nameof(amount));
+            throw new ArgumentException(DomainTexts.Get("Cost.Error.AmountNegative"), nameof(amount));
         }
 
         return new CostItem(
@@ -70,7 +72,7 @@ public sealed record CostItem
         var normalized = currencyCode?.Trim().ToUpperInvariant() ?? string.Empty;
         if (normalized.Length != 3 || normalized.Any(character => character is < 'A' or > 'Z'))
         {
-            throw new ArgumentException("Währung muss ein ISO-4217-Code mit drei Buchstaben sein.", nameof(currencyCode));
+            throw new ArgumentException(DomainTexts.Get("Cost.Error.CurrencyInvalid"), nameof(currencyCode));
         }
 
         return normalized;

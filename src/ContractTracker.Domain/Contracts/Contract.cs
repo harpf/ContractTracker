@@ -1,3 +1,4 @@
+using ContractTracker.Domain.Localization;
 using ContractTracker.Domain.Costs;
 
 namespace ContractTracker.Domain.Contracts;
@@ -36,6 +37,17 @@ public sealed record Contract
     /// <summary>Zugeordnete Badges (<see cref="Category.Id"/>).</summary>
     public IReadOnlyList<Guid> CategoryIds { get; init; } = [];
 
+    public DateOnly? WarrantyStart { get; init; }
+    public DateOnly? WarrantyEnd { get; init; }
+    public IReadOnlyList<WarrantyEntry> WarrantyEntries { get; init; } = [];
+
+    /// <summary>Leer heisst: noch nicht erfasst.</summary>
+    public PaymentMethod? PaymentMethod { get; init; }
+    public string? PaymentNote { get; init; }
+
+    /// <summary>Nur bei Kartenzahlung; ohne vollständige Kartennummer und Prüfcode.</summary>
+    public PaymentCard? Card { get; init; }
+
     public static Contract CreateNew(string partnerName, string title) => new()
     {
         Id = Guid.NewGuid(),
@@ -53,22 +65,39 @@ public sealed record Contract
 
         if (string.IsNullOrWhiteSpace(PartnerName))
         {
-            errors.Add("Partner ist erforderlich.");
+            errors.Add(DomainTexts.Get("Contract.Error.PartnerRequired"));
+        }
+
+        if (WarrantyStart is { } warrantyStart && WarrantyEnd is { } warrantyEnd && warrantyEnd < warrantyStart)
+        {
+            errors.Add(DomainTexts.Get("Contract.Error.WarrantyEndBeforeStart"));
+        }
+
+        if (Card is not null)
+        {
+            errors.AddRange(Card.Validate());
+        }
+
+        if (CardNumberGuard.ContainsCardNumber(PaymentNote) || CardNumberGuard.ContainsCardNumber(Notes)
+            || CardNumberGuard.ContainsCardNumber(Card?.Brand) || CardNumberGuard.ContainsCardNumber(Card?.Holder)
+            || WarrantyEntries.Any(entry => CardNumberGuard.ContainsCardNumber(entry.Description)))
+        {
+            errors.Add(DomainTexts.Get("Contract.Error.FullCardNumber"));
         }
 
         if (string.IsNullOrWhiteSpace(Title))
         {
-            errors.Add("Bezeichnung ist erforderlich.");
+            errors.Add(DomainTexts.Get("Contract.Error.TitleRequired"));
         }
 
         if (ManualNoticeDeadline.HasValue && string.IsNullOrWhiteSpace(ManualNoticeReason))
         {
-            errors.Add("Ein manueller Kündigungstermin braucht eine Begründung.");
+            errors.Add(DomainTexts.Get("Contract.Error.ManualReasonRequired"));
         }
 
         if (NoticeReference == Contracts.NoticeReference.SpecificDate && !NoticeReferenceDate.HasValue)
         {
-            errors.Add("Für den Bezug „festes Datum\" muss ein Datum erfasst sein.");
+            errors.Add(DomainTexts.Get("Contract.Error.ReferenceDateRequired"));
         }
 
         return errors;

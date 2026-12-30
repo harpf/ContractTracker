@@ -1,8 +1,10 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using ContractTracker.Desktop.Localization;
 using ContractTracker.Desktop.Services;
 using ContractTracker.Desktop.ViewModels;
 using ContractTracker.Desktop.Views;
@@ -30,6 +32,12 @@ public partial class App : Avalonia.Application
                 "ContractTracker");
             var settingsStore = new JsonDeviceSettingsStore(
                 Path.Combine(settingsDirectory, "settings.json"));
+
+            // Sprache vor dem ersten Fenster setzen, damit nichts in der falschen Sprache aufblitzt.
+            // Im Thread-Pool laden: Die Fortsetzung nach dem Dateizugriff würde sonst auf den
+            // hier blockierten UI-Thread warten (Deadlock, sobald settings.json existiert).
+            var startSettings = Task.Run(() => settingsStore.LoadAsync()).GetAwaiter().GetResult();
+            LanguageService.Apply(startSettings.Language ?? LanguageService.FromSystem());
 
             var window = new MainWindow();
             var viewModel = new MainViewModel(

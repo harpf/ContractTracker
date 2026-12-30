@@ -1,3 +1,4 @@
+using ContractTracker.Infrastructure.Localization;
 using System.Globalization;
 using ContractTracker.Application.Contracts;
 using ContractTracker.Domain.Contracts;
@@ -16,6 +17,10 @@ namespace ContractTracker.Infrastructure.Contracts;
 internal sealed class SqliteContractRepository : IContractRepository, ICategoryRepository
 {
     private const string TargetType = ChangeLogWriter.ContractTarget;
+
+    // Das Änderungsprotokoll speichert Feldnamen und Werte stets deutsch; übersetzt wird
+    // erst bei der Anzeige. So bleibt die Historie unabhängig von der gewählten Sprache.
+    private static readonly System.Globalization.CultureInfo LogCulture = ContractTracker.Domain.Localization.TextCulture.German;
     private const string DateFormat = "yyyy-MM-dd";
 
     private readonly SqliteConnection _connection;
@@ -96,6 +101,7 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
 
             await ReplaceCostItemsAsync(contract, transaction, cancellationToken);
             await ReplaceContractCategoriesAsync(contract, transaction, cancellationToken);
+            await ReplaceWarrantyEntriesAsync(contract, transaction, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return true;
         });
@@ -168,7 +174,7 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
                 duplicate.Parameters.AddWithValue("$id", category.Id.ToString("D"));
                 if (Convert.ToInt64(await duplicate.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture) > 0)
                 {
-                    throw new ContractValidationException([$"Die Kategorie „{category.Name}\" gibt es bereits."]);
+                    throw new ContractValidationException([InfrastructureTexts.Format("Category.Error.Duplicate", category.Name)]);
                 }
             }
 
@@ -275,7 +281,9 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
                        c.term_start, c.term_end, c.is_open_ended,
                        c.notice_value, c.notice_unit, c.notice_reference, c.notice_reference_date,
                        c.renewal_type, c.renewal_value, c.renewal_unit,
-                       c.manual_notice_deadline, c.manual_notice_reason, c.notes
+                       c.manual_notice_deadline, c.manual_notice_reason, c.notes,
+                       c.warranty_start, c.warranty_end, c.payment_method, c.payment_note,
+                       c.card_brand, c.card_holder, c.card_last4, c.card_expiry_month, c.card_expiry_year
                 FROM contracts c
                 JOIN partners p ON p.id = c.partner_id
                 WHERE $id IS NULL OR c.id = $id
@@ -305,6 +313,11 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
                     ManualNoticeDeadline = GetNullableDate(reader, 16),
                     ManualNoticeReason = GetNullableString(reader, 17),
                     Notes = GetNullableString(reader, 18),
+                    WarrantyStart = GetNullableDate(reader, 19),
+                    WarrantyEnd = GetNullableDate(reader, 20),
+                    PaymentMethod = GetNullableEnum<PaymentMethod>(reader, 21),
+                    PaymentNote = GetNullableString(reader, 22),
+                    Card = ReadCard(reader, 23),
                 });
             }
         }
@@ -316,13 +329,94 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
 
         var costItems = await ReadCostItemsAsync(id, transaction, cancellationToken);
         var categoryIds = await ReadContractCategoryIdsAsync(id, transaction, cancellationToken);
+        var warrantyEntries = await ReadWarrantyEntriesAsync(id, transaction, cancellationToken);
         return contracts
             .Select(contract => contract with
             {
                 CostItems = costItems.TryGetValue(contract.Id, out var items) ? items : [],
                 CategoryIds = categoryIds.TryGetValue(contract.Id, out var ids) ? ids.ToArray() : [],
+                WarrantyEntries = warrantyEntries.TryGetValue(contract.Id, out var entries) ? entries.ToArray() : [],
             })
             .ToList();
+    }
+
+    private static PaymentCard? ReadCard(SqliteDataReader reader, int first)
+    {
+        var card = new PaymentCard(
+            GetNullableString(reader, first),
+            GetNullableString(reader, first + 1),
+            GetNullableString(reader, first + 2),
+            reader.IsDBNull(first + 3) ? null : reader.GetInt32(first + 3),
+            reader.IsDBNull(first + 4) ? null : reader.GetInt32(first + 4));
+        return card.IsEmpty ? null : card;
+    }
+
+    private async Task<Dictionary<Guid, List<WarrantyEntry>>> ReadWarrantyEntriesAsync(
+        Guid? contractId,
+        SqliteTransaction? transaction,
+        CancellationToken cancellationToken)
+    {
+        await using var command = _connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT contract_id, id, entry_date, description, is_resolved
+            FROM warranty_entries
+            WHERE $id IS NULL OR contract_id = $id
+            ORDER BY contract_id, position;
+            """;
+        command.Parameters.AddWithValue("$id", contractId.HasValue ? contractId.Value.ToString("D") : DBNull.Value);
+
+        var result = new Dictionary<Guid, List<WarrantyEntry>>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var key = Guid.Parse(reader.GetString(0));
+            if (!result.TryGetValue(key, out var entries))
+            {
+                entries = [];
+                result[key] = entries;
+            }
+
+            entries.Add(new WarrantyEntry(
+                Guid.Parse(reader.GetString(1)),
+                DateOnly.ParseExact(reader.GetString(2), DateFormat, CultureInfo.InvariantCulture),
+                reader.GetString(3),
+                reader.GetInt64(4) != 0));
+        }
+
+        return result;
+    }
+
+    private async Task ReplaceWarrantyEntriesAsync(
+        Contract contract,
+        SqliteTransaction transaction,
+        CancellationToken cancellationToken)
+    {
+        await using (var delete = _connection.CreateCommand())
+        {
+            delete.Transaction = transaction;
+            delete.CommandText = "DELETE FROM warranty_entries WHERE contract_id = $id;";
+            delete.Parameters.AddWithValue("$id", contract.Id.ToString("D"));
+            await delete.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        for (var position = 0; position < contract.WarrantyEntries.Count; position++)
+        {
+            var entry = contract.WarrantyEntries[position];
+            await using var insert = _connection.CreateCommand();
+            insert.Transaction = transaction;
+            insert.CommandText = """
+                INSERT INTO warranty_entries(id, contract_id, position, entry_date, description, is_resolved)
+                VALUES ($id, $contractId, $position, $date, $description, $resolved);
+                """;
+            insert.Parameters.AddWithValue("$id", entry.Id.ToString("D"));
+            insert.Parameters.AddWithValue("$contractId", contract.Id.ToString("D"));
+            insert.Parameters.AddWithValue("$position", position);
+            insert.Parameters.AddWithValue("$date", entry.Date.ToString(DateFormat, CultureInfo.InvariantCulture));
+            insert.Parameters.AddWithValue("$description", entry.Description);
+            insert.Parameters.AddWithValue("$resolved", entry.IsResolved ? 1 : 0);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
     }
 
     private async Task<Dictionary<Guid, List<CostItem>>> ReadCostItemsAsync(
@@ -406,6 +500,8 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
                 notice_value, notice_unit, notice_reference, notice_reference_date,
                 renewal_type, renewal_value, renewal_unit,
                 manual_notice_deadline, manual_notice_reason, notes,
+                warranty_start, warranty_end, payment_method, payment_note,
+                card_brand, card_holder, card_last4, card_expiry_month, card_expiry_year,
                 created_utc, modified_utc)
             VALUES (
                 $id, $partnerId, $title, $subject, $contractNumber, $status,
@@ -413,6 +509,8 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
                 $noticeValue, $noticeUnit, $noticeReference, $noticeReferenceDate,
                 $renewalType, $renewalValue, $renewalUnit,
                 $manualNoticeDeadline, $manualNoticeReason, $notes,
+                $warrantyStart, $warrantyEnd, $paymentMethod, $paymentNote,
+                $cardBrand, $cardHolder, $cardLast4, $cardExpiryMonth, $cardExpiryYear,
                 $now, $now);
             """;
         AddContractParameters(command, contract, partnerId, nowUtc);
@@ -437,7 +535,12 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
                 notice_reference = $noticeReference, notice_reference_date = $noticeReferenceDate,
                 renewal_type = $renewalType, renewal_value = $renewalValue, renewal_unit = $renewalUnit,
                 manual_notice_deadline = $manualNoticeDeadline, manual_notice_reason = $manualNoticeReason,
-                notes = $notes, modified_utc = $now
+                notes = $notes,
+                warranty_start = $warrantyStart, warranty_end = $warrantyEnd,
+                payment_method = $paymentMethod, payment_note = $paymentNote,
+                card_brand = $cardBrand, card_holder = $cardHolder, card_last4 = $cardLast4,
+                card_expiry_month = $cardExpiryMonth, card_expiry_year = $cardExpiryYear,
+                modified_utc = $now
             WHERE id = $id;
             """;
         AddContractParameters(command, contract, partnerId, nowUtc);
@@ -468,6 +571,15 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
         command.Parameters.AddWithValue("$renewalUnit", contract.RenewalPeriod is { } renewalUnit ? renewalUnit.Unit.ToString() : DBNull.Value);
         command.Parameters.AddWithValue("$manualNoticeDeadline", DbValue(contract.ManualNoticeDeadline));
         command.Parameters.AddWithValue("$manualNoticeReason", DbValue(contract.ManualNoticeReason));
+        command.Parameters.AddWithValue("$warrantyStart", DbValue(contract.WarrantyStart));
+        command.Parameters.AddWithValue("$warrantyEnd", DbValue(contract.WarrantyEnd));
+        command.Parameters.AddWithValue("$paymentMethod", contract.PaymentMethod?.ToString() ?? (object)DBNull.Value);
+        command.Parameters.AddWithValue("$paymentNote", DbValue(contract.PaymentNote));
+        command.Parameters.AddWithValue("$cardBrand", DbValue(contract.Card?.Brand));
+        command.Parameters.AddWithValue("$cardHolder", DbValue(contract.Card?.Holder));
+        command.Parameters.AddWithValue("$cardLast4", DbValue(contract.Card?.LastFourDigits));
+        command.Parameters.AddWithValue("$cardExpiryMonth", contract.Card?.ExpiryMonth is { } month ? month : DBNull.Value);
+        command.Parameters.AddWithValue("$cardExpiryYear", contract.Card?.ExpiryYear is { } year ? year : DBNull.Value);
         command.Parameters.AddWithValue("$notes", DbValue(contract.Notes));
         command.Parameters.AddWithValue("$now", nowUtc);
     }
@@ -534,13 +646,17 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
             ("Laufzeitbeginn", Text(before.TermStart), Text(after.TermStart), null),
             ("Laufzeitende", Text(before.TermEnd), Text(after.TermEnd), null),
             ("Unbefristet", before.IsOpenEnded ? "ja" : "nein", after.IsOpenEnded ? "ja" : "nein", null),
-            ("Kündigungsfrist", before.NoticePeriod?.ToString(), after.NoticePeriod?.ToString(), null),
+            ("Kündigungsfrist", before.NoticePeriod?.ToText(LogCulture), after.NoticePeriod?.ToText(LogCulture), null),
             ("Bezug der Kündigungsfrist", before.NoticeReference?.ToString(), after.NoticeReference?.ToString(), null),
             ("Bezugsdatum", Text(before.NoticeReferenceDate), Text(after.NoticeReferenceDate), null),
             ("Verlängerungsart", before.RenewalType?.ToString(), after.RenewalType?.ToString(), null),
-            ("Verlängerungsdauer", before.RenewalPeriod?.ToString(), after.RenewalPeriod?.ToString(), null),
+            ("Verlängerungsdauer", before.RenewalPeriod?.ToText(LogCulture), after.RenewalPeriod?.ToText(LogCulture), null),
             ("Manueller Kündigungstermin", Text(before.ManualNoticeDeadline), Text(after.ManualNoticeDeadline), manualReason),
             ("Begründung manueller Termin", before.ManualNoticeReason, after.ManualNoticeReason, null),
+            ("Garantiebeginn", Text(before.WarrantyStart), Text(after.WarrantyStart), null),
+            ("Garantieende", Text(before.WarrantyEnd), Text(after.WarrantyEnd), null),
+            ("Zahlungsart", before.PaymentMethod?.ToString(), after.PaymentMethod?.ToString(), null),
+            ("Karte", before.Card?.DisplayIn(LogCulture), after.Card?.DisplayIn(LogCulture), null),
         };
 
         return fields

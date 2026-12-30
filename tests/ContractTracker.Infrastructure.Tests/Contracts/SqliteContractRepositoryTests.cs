@@ -65,6 +65,72 @@ public sealed class SqliteContractRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SaveAndGet_RoundTripsWarrantyAndPayment()
+    {
+        var entry = WarrantyEntry.Create(new DateOnly(2026, 11, 3), "Erfundene Reklamation: Gerät startet nicht");
+        var contract = Contract.CreateNew("Erfundener Partner AG", "Erfundenes Gerät") with
+        {
+            WarrantyStart = new DateOnly(2025, 1, 15),
+            WarrantyEnd = new DateOnly(2027, 1, 14),
+            WarrantyEntries = [entry, WarrantyEntry.Create(new DateOnly(2026, 12, 1), "Erfundene Reparatur") with { IsResolved = true }],
+            PaymentMethod = PaymentMethod.CreditCard,
+            PaymentNote = "Erfundene Notiz zur Zahlung",
+            Card = new PaymentCard("Erfundene Karte", "Erfundene Person", "4242", 8, 2028),
+        };
+
+        await _session.Contracts.SaveAsync(contract);
+        var loaded = await _session.Contracts.GetAsync(contract.Id);
+
+        Assert.NotNull(loaded);
+        Assert.Equal(contract.WarrantyStart, loaded.WarrantyStart);
+        Assert.Equal(contract.WarrantyEnd, loaded.WarrantyEnd);
+        Assert.Equal(contract.WarrantyEntries, loaded.WarrantyEntries);
+        Assert.Equal(PaymentMethod.CreditCard, loaded.PaymentMethod);
+        Assert.Equal("Erfundene Notiz zur Zahlung", loaded.PaymentNote);
+        Assert.Equal(contract.Card, loaded.Card);
+    }
+
+    [Fact]
+    public async Task Save_WithoutCard_LoadsNullCard()
+    {
+        var contract = Contract.CreateNew("Erfundener Partner AG", "Erfundene Rechnung") with { PaymentMethod = PaymentMethod.Invoice };
+
+        await _session.Contracts.SaveAsync(contract);
+
+        Assert.Null((await _session.Contracts.GetAsync(contract.Id))!.Card);
+    }
+
+    [Fact]
+    public async Task Save_FullCardNumber_IsRejectedAndNothingStored()
+    {
+        var contract = Contract.CreateNew("Erfundener Partner AG", "Erfundenes Abo") with
+        {
+            PaymentNote = "Karte 4111 1111 1111 1111",
+        };
+
+        await Assert.ThrowsAsync<ContractValidationException>(() => _session.Contracts.SaveAsync(contract));
+        Assert.Empty(await _session.Contracts.ListAsync());
+    }
+
+    [Fact]
+    public async Task Update_LogsPaymentChangesWithMaskedCard()
+    {
+        var contract = Contract.CreateNew("Erfundener Partner AG", "Erfundenes Abo");
+        await _session.Contracts.SaveAsync(contract);
+
+        await _session.Contracts.SaveAsync(contract with
+        {
+            PaymentMethod = PaymentMethod.CreditCard,
+            Card = new PaymentCard("Erfundene Karte", null, "4242", 8, 2028),
+        });
+
+        var log = await _session.Contracts.GetChangeLogAsync(contract.Id);
+        Assert.Contains(log, entry => entry.Field == "Zahlungsart" && entry.NewValue == "CreditCard");
+        var card = Assert.Single(log, entry => entry.Field == "Karte");
+        Assert.Equal("Erfundene Karte · •••• 4242 · gültig bis 08/2028", card.NewValue);
+    }
+
+    [Fact]
     public async Task Save_UnknownOptionalValues_StayEmpty()
     {
         var contract = Contract.CreateNew("Erfundener Partner AG", "Erfundener Entwurf");

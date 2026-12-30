@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Card.Empty" xml:space="preserve"><value>Card without details</value></data>
+  <data name="Card.Error.LastFour" xml:space="preserve"><value>Please enter exactly the last 4 digits of the card, not the full number.</value></data>
+  <data name="Card.Error.Month" xml:space="preserve"><value>The card expiry month must be between 1 and 12.</value></data>
+  <data name="Card.Error.MonthAndYear" xml:space="preserve"><value>Please enter both month and year for the card expiry date.</value></data>
+  <data name="Card.Error.Year" xml:space="preserve"><value>The card expiry year is not valid.</value></data>
+  <data name="Card.ValidUntil" xml:space="preserve"><value>valid until {0}/{1}</value></data>
+  <data name="Category.Error.NameRequired" xml:space="preserve"><value>The category name is required.</value></data>
+  <data name="Category.Error.NameTooLong" xml:space="preserve"><value>The category name may be at most {0} characters long.</value></data>
+  <data name="Contract.Error.FullCardNumber" xml:space="preserve"><value>A full card number must not be stored. Please enter only the last 4 digits.</value></data>
+  <data name="Contract.Error.ManualReasonRequired" xml:space="preserve"><value>A manual cancellation deadline needs a reason.</value></data>
+  <data name="Contract.Error.PartnerRequired" xml:space="preserve"><value>A partner is required.</value></data>
+  <data name="Contract.Error.ReferenceDateRequired" xml:space="preserve"><value>Please enter a date when the notice period refers to a fixed date.</value></data>
+  <data name="Contract.Error.TitleRequired" xml:space="preserve"><value>A title is required.</value></data>
+  <data name="Contract.Error.WarrantyEndBeforeStart" xml:space="preserve"><value>The warranty end date is before the warranty start date.</value></data>
+  <data name="Cost.Error.AmountNegative" xml:space="preserve"><value>The amount must not be negative.</value></data>
+  <data name="Cost.Error.CurrencyInvalid" xml:space="preserve"><value>The currency must be a three-letter ISO 4217 code.</value></data>
+  <data name="Cost.Error.DescriptionRequired" xml:space="preserve"><value>A description is required.</value></data>
+  <data name="Duration.Day" xml:space="preserve"><value>1 day</value></data>
+  <data name="Duration.Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Duration.Month" xml:space="preserve"><value>1 month</value></data>
+  <data name="Duration.Months" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Duration.Week" xml:space="preserve"><value>1 week</value></data>
+  <data name="Duration.Weeks" xml:space="preserve"><value>{0} weeks</value></data>
+  <data name="Duration.Year" xml:space="preserve"><value>1 year</value></data>
+  <data name="Duration.Years" xml:space="preserve"><value>{0} years</value></data>
+  <data name="Notice.Contradiction.EndBeforeStart" xml:space="preserve"><value>The term end {0} is before the term start {1}.</value></data>
+  <data name="Notice.Contradiction.OpenEndedEndOfTerm" xml:space="preserve"><value>An open-ended contract has no end date; please use a fixed date as the reference.</value></data>
+  <data name="Notice.Contradiction.OpenEndedWithEnd" xml:space="preserve"><value>The contract is marked as open-ended but has an end date.</value></data>
+  <data name="Notice.Field.NoticePeriod" xml:space="preserve"><value>notice period</value></data>
+  <data name="Notice.Field.Reference" xml:space="preserve"><value>what the notice period refers to</value></data>
+  <data name="Notice.Field.ReferenceDate" xml:space="preserve"><value>reference date</value></data>
+  <data name="Notice.Field.TermEnd" xml:space="preserve"><value>term end</value></data>
+  <data name="Notice.Hint.Holidays" xml:space="preserve"><value>Public holidays are not checked. The calculation does not replace a legal review of the contract.</value></data>
+  <data name="Notice.Hint.Weekend" xml:space="preserve"><value>The date falls on a {0}. It is not moved automatically.</value></data>
+  <data name="Notice.Incomplete" xml:space="preserve"><value>Some information is missing, so no deadline is calculated on purpose.</value></data>
+  <data name="Notice.Manual.Compared" xml:space="preserve"><value>Calculated for comparison: {0}</value></data>
+  <data name="Notice.Manual.Date" xml:space="preserve"><value>Manually set deadline: {0}</value></data>
+  <data name="Notice.Manual.Differs" xml:space="preserve"><value>The manual deadline differs from the calculated deadline.</value></data>
+  <data name="Notice.Manual.NoComparison" xml:space="preserve"><value>No comparison date can be calculated from the rules entered.</value></data>
+  <data name="Notice.Manual.Reason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="Notice.NotApplicable" xml:space="preserve"><value>The contract status is "{0}"; no cancellation deadline is monitored.</value></data>
+  <data name="Notice.Step.Covers" xml:space="preserve"><value>The notice period runs from {0} to {1}.</value></data>
+  <data name="Notice.Step.Deadline" xml:space="preserve"><value>The notice must be received by {0} at the latest.</value></data>
+  <data name="Notice.Step.Period" xml:space="preserve"><value>Notice period: {0}</value></data>
+  <data name="Notice.Step.ReferenceDate" xml:space="preserve"><value>Reference date: {0}</value></data>
+  <data name="Notice.Step.TermEnd" xml:space="preserve"><value>End of term: {0}</value></data>
+  <data name="Status.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Status.Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Status.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Status.Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Status.Terminated" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Warranty.Error.DescriptionRequired" xml:space="preserve"><value>Please describe what happened in this warranty case.</value></data>
+</root>

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ContractTracker.Desktop.ViewModels"
+        xmlns:l="using:ContractTracker.Desktop.Localization"
         xmlns:views="using:ContractTracker.Desktop.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -109,26 +110,26 @@
                                    Foreground="White"
                                    VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="Verträge im Blick" Foreground="#9EC2BD" Margin="4,0,0,0" />
+                    <TextBlock Text="{l:T App_Tagline}" Foreground="#9EC2BD" Margin="4,0,0,0" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Margin="0,40,0,0" Spacing="4">
-                    <Button Classes="nav" Classes.active="{Binding IsOverviewPage}" Content="Übersicht"
+                    <Button Classes="nav" Classes.active="{Binding IsOverviewPage}" Content="{l:T Nav_Overview}"
                             Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Overview}" />
-                    <Button Classes="nav" Classes.active="{Binding IsContractsPage}" Content="Verträge"
+                    <Button Classes="nav" Classes.active="{Binding IsContractsPage}" Content="{l:T Nav_Contracts}"
                             Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Contracts}" />
-                    <Button Classes="nav" Classes.active="{Binding IsSettingsPage}" Content="Einstellungen"
+                    <Button Classes="nav" Classes.active="{Binding IsSettingsPage}" Content="{l:T Nav_Settings}"
                             Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Settings}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Spacing="10">
-                <Button Content="⬆ Update verfügbar" IsVisible="{Binding IsUpdateAvailable}" HorizontalAlignment="Stretch"
+                <Button Content="{l:T Nav_UpdateAvailable}" IsVisible="{Binding IsUpdateAvailable}" HorizontalAlignment="Stretch"
                         Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppPage.Settings}" Classes="accent" />
                 <Border Background="#163937" CornerRadius="12" Padding="14">
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Arbeitsbereich" Foreground="#9EC2BD" FontSize="12" />
+                        <TextBlock Text="{l:T Nav_Workspace}" Foreground="#9EC2BD" FontSize="12" />
                         <TextBlock Text="{Binding WorkspaceState}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <Button Content="Sperren" Command="{Binding LockWorkspaceCommand}" IsVisible="{Binding IsUnlocked}"
+                        <Button Content="{l:T Common_Lock}" Command="{Binding LockWorkspaceCommand}" IsVisible="{Binding IsUnlocked}"
                                 Margin="0,8,0,0" Padding="12,6" />
                     </StackPanel>
                 </Border>

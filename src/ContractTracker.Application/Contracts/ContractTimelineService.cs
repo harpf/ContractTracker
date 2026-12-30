@@ -1,3 +1,4 @@
+using ContractTracker.Application.Localization;
 using ContractTracker.Domain.Contracts;
 
 namespace ContractTracker.Application.Contracts;
@@ -47,7 +48,7 @@ public sealed record Timeline(
 
 public static class ContractTimelineService
 {
-    public const string WithoutCategory = "Ohne Kategorie";
+    public static string WithoutCategory => ApplicationTexts.Get("Timeline.WithoutCategory");
 
     /// <summary>
     /// Baut die Timeline der Verträge, die heute noch gelten. Ausgelaufene und

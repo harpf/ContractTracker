@@ -23,11 +23,11 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
 
         await using (var created = await database.CreateAsync(_directory, Password))
         {
-            Assert.Equal(4, created.Info.SchemaVersion);
+            Assert.Equal(5, created.Info.SchemaVersion);
         }
 
         await using var opened = await database.OpenAsync(_directory, Password);
-        Assert.Equal(4, opened.Info.SchemaVersion);
+        Assert.Equal(5, opened.Info.SchemaVersion);
         Assert.Contains("SQLCipher", opened.Info.EncryptionProvider, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -51,6 +51,9 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
             await session.Contracts.SaveAsync(Contract.CreateNew($"{marker} Partner", $"{marker} Vertrag") with
             {
                 Notes = marker,
+                PaymentNote = marker,
+                Card = new PaymentCard("Erfundene Karte", $"{marker} Inhaber", "4242", 8, 2028),
+                WarrantyEntries = [WarrantyEntry.Create(new DateOnly(2026, 12, 1), $"{marker} Garantiefall")],
             });
         }
 
@@ -143,12 +146,12 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
         var database = new SqlCipherWorkspaceDatabase();
         await using (var session = await database.OpenAsync(_directory, Password))
         {
-            Assert.Equal(4, session.Info.SchemaVersion);
+            Assert.Equal(5, session.Info.SchemaVersion);
             await session.Contracts.SaveAsync(Contract.CreateNew("Erfundener Partner AG", "Erfundener Vertrag"));
             Assert.Single(await session.Contracts.ListAsync());
         }
 
-        Assert.Equal("4", await ScalarAsync("PRAGMA user_version;"));
+        Assert.Equal("5", await ScalarAsync("PRAGMA user_version;"));
         Assert.Equal("2026-12-07T00:00:00.0000000+00:00", await ScalarAsync("SELECT value FROM app_metadata WHERE key = 'created_utc';"));
     }
 

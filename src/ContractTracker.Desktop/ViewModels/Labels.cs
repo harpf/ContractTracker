@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ContractTracker.Domain.Contracts;
+using ContractTracker.Desktop.Localization;
 using ContractTracker.Domain.Costs;
+using ContractTracker.Domain.Localization;
 
 namespace ContractTracker.Desktop.ViewModels;
 
@@ -11,61 +13,35 @@ namespace ContractTracker.Desktop.ViewModels;
 /// </summary>
 public static class Labels
 {
-    public const string Open = "Noch offen";
+    public static string Open => DesktopTexts.Get("Common_NotSet");
 
     public static string Status(ContractStatus status) => status switch
     {
-        ContractStatus.Draft => "Entwurf",
-        ContractStatus.Active => "Aktiv",
-        ContractStatus.Terminated => "Gekündigt",
-        ContractStatus.Expired => "Ausgelaufen",
-        ContractStatus.Archived => "Archiviert",
+        ContractStatus.Draft => DomainTexts.Get("Status.Draft"),
+        ContractStatus.Active => DomainTexts.Get("Status.Active"),
+        ContractStatus.Terminated => DomainTexts.Get("Status.Terminated"),
+        ContractStatus.Expired => DomainTexts.Get("Status.Expired"),
+        ContractStatus.Archived => DomainTexts.Get("Status.Archived"),
         _ => status.ToString(),
     };
 
-    public static string Unit(TimeUnit unit) => unit switch
-    {
-        TimeUnit.Days => "Tage",
-        TimeUnit.Weeks => "Wochen",
-        TimeUnit.Months => "Monate",
-        TimeUnit.Years => "Jahre",
-        _ => unit.ToString(),
-    };
+    public static string Unit(TimeUnit unit) => DesktopTexts.Get($"Unit_{unit}");
 
-    public static string Reference(NoticeReference? reference) => reference switch
-    {
-        NoticeReference.EndOfTerm => "zum Laufzeitende",
-        NoticeReference.SpecificDate => "zu einem festen Datum",
-        _ => Open,
-    };
+    public static string Reference(NoticeReference? reference) =>
+        reference is { } value ? DesktopTexts.Get($"Reference_{value}") : Open;
 
-    public static string Renewal(RenewalType? renewal) => renewal switch
-    {
-        RenewalType.None => "Keine Verlängerung",
-        RenewalType.Automatic => "Automatisch",
-        RenewalType.ConfirmationRequired => "Nur nach Bestätigung",
-        _ => Open,
-    };
+    public static string Renewal(RenewalType? renewal) =>
+        renewal is { } value ? DesktopTexts.Get($"Renewal_{value}") : Open;
 
-    public static string Tax(TaxTreatment treatment) => treatment switch
-    {
-        TaxTreatment.Gross => "Brutto",
-        TaxTreatment.Net => "Netto",
-        _ => "Nicht angegeben",
-    };
+    public static string Payment(PaymentMethod? method) =>
+        method is { } value ? DesktopTexts.Get($"Payment_{value}") : Open;
 
-    public static string Interval(BillingInterval interval) => interval switch
-    {
-        BillingInterval.OneTime => "Einmalig",
-        BillingInterval.Monthly => "Monatlich",
-        BillingInterval.Quarterly => "Quartalsweise",
-        BillingInterval.HalfYearly => "Halbjährlich",
-        BillingInterval.Yearly => "Jährlich",
-        BillingInterval.PerEvent => "Je Ereignis",
-        _ => interval.ToString(),
-    };
+    public static string Tax(TaxTreatment treatment) => DesktopTexts.Get($"Tax_{treatment}");
 
-    public static string Date(DateOnly date) => date.ToString("ddd, dd.MM.yyyy", System.Globalization.CultureInfo.GetCultureInfo("de-CH"));
+    public static string Interval(BillingInterval interval) => DesktopTexts.Get($"Interval_{interval}");
+
+    /// <summary>Datum mit Wochentag in der App-Sprache.</summary>
+    public static string Date(DateOnly date) => TextCulture.FormatDate(date);
 
     /// <summary>Kurztext zum Kündigungstermin für Listen; Status nie nur über Farbe.</summary>
     public static string DeadlineSummary(NoticeDeadlineResult result, DateOnly today)
@@ -73,22 +49,23 @@ public static class Labels
         switch (result.Kind)
         {
             case NoticeDeadlineKind.Incomplete:
-                return $"⚠ Unvollständig – fehlt: {string.Join(", ", result.MissingFields)}";
+                return DesktopTexts.Format("Deadline_Incomplete", string.Join(", ", result.MissingFields));
             case NoticeDeadlineKind.Contradictory:
-                return "⚠ Widersprüchliche Angaben";
+                return DesktopTexts.Get("Deadline_Contradictory");
             case NoticeDeadlineKind.NotApplicable:
-                return "– Keine Kündigung nötig";
+                return DesktopTexts.Get("Deadline_NotApplicable");
         }
 
         var deadline = result.Deadline!.Value;
         var days = result.DaysRemaining(today)!.Value;
-        var manual = result.Kind == NoticeDeadlineKind.Manual ? " (manuell)" : string.Empty;
+        var manual = result.Kind == NoticeDeadlineKind.Manual ? DesktopTexts.Get("Deadline_ManualSuffix") : string.Empty;
         return days switch
         {
-            < 0 => $"⛔ Überfällig seit {-days} {(days == -1 ? "Tag" : "Tagen")} – {Date(deadline)}{manual}",
-            0 => $"⏰ Heute – {Date(deadline)}{manual}",
-            1 => $"⏰ Morgen – {Date(deadline)}{manual}",
-            _ => $"📅 In {days} Tagen – {Date(deadline)}{manual}",
+            -1 => DesktopTexts.Format("Deadline_OverdueDay", Date(deadline), manual),
+            < 0 => DesktopTexts.Format("Deadline_OverdueDays", -days, Date(deadline), manual),
+            0 => DesktopTexts.Format("Deadline_Today", Date(deadline), manual),
+            1 => DesktopTexts.Format("Deadline_Tomorrow", Date(deadline), manual),
+            _ => DesktopTexts.Format("Deadline_InDays", days, Date(deadline), manual),
         };
     }
 

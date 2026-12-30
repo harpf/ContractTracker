@@ -11,8 +11,8 @@ Zielbild und Architektur sind mit ADR 0002 entschieden: lokale Desktop-App für
 Windows 11 und macOS 14+, umgesetzt mit .NET 10, C#, Avalonia UI und SQLite. Umgesetzt
 sind Verträge mit Fristberechnung und Rechenweg, Verlängerungsvorschlag,
 Änderungsprotokoll, Kostenpositionen, Kategorien als Badges, eine Timeline der
-Restlaufzeiten, verschlüsselte Dateianhänge, historische Verträge, ICS-Export und ein
-verschlüsselter SQLCipher-Arbeitsbereich. Abonnemente, Dokumente, Sicherungen, Benachrichtigungen und
+Restlaufzeiten, verschlüsselte Dateianhänge, historische Verträge, ICS-Export, eine
+zweisprachige Oberfläche (Deutsch/Englisch) und ein verschlüsselter SQLCipher-Arbeitsbereich. Abonnemente, Dokumente, Sicherungen, Benachrichtigungen und
 der Konfliktschutz für mehrere Computer fehlen noch. Der genaue Stand steht in
 `.claude/memory/arbeitsstand.md`.
 
@@ -46,8 +46,9 @@ läuft aus, und beides will rechtzeitig bemerkt werden.
 **Schweizer Rechtschreibung: durchgehend `ss` statt `ß`.** Echte Umlaute schreiben, keine Ersatzschreibung wie `ae`/`oe`/`ue`
 — ausser in Dateinamen und Bezeichnern, wo ASCII sinnvoll ist.
 
-**Ausnahme: `README.md` ist englisch** und richtet sich an Anwenderinnen und Anwender
-(entschieden am 2026-12-28). Die übrige Dokumentation bleibt deutsch.
+**Ausnahme: `README.md`, `CODE_SIGNING_POLICY.md` und `PRIVACY.md` sind englisch** und
+richten sich an Anwenderinnen und Anwender (entschieden am 2026-12-28; die beiden
+Richtlinien verlangt die SignPath Foundation für kostenloses Code Signing). Die übrige Dokumentation bleibt deutsch.
 
 Fachbegriffe, die etabliert sind, bleiben: Repository, Commit, Container, Deployment.
 Erfundene Eindeutschungen helfen niemandem.

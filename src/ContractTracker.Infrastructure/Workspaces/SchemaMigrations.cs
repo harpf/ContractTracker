@@ -112,6 +112,29 @@ internal static class SchemaMigrations
         );
         CREATE INDEX ix_attachments_contract ON attachments(contract_id);
         """,
+
+        // Version 5: Garantie mit Verlauf, Zahlungsart und Kartenangaben (ohne volle Nummer)
+        """
+        ALTER TABLE contracts ADD COLUMN warranty_start TEXT NULL;
+        ALTER TABLE contracts ADD COLUMN warranty_end TEXT NULL;
+        ALTER TABLE contracts ADD COLUMN payment_method TEXT NULL;
+        ALTER TABLE contracts ADD COLUMN payment_note TEXT NULL;
+        ALTER TABLE contracts ADD COLUMN card_brand TEXT NULL;
+        ALTER TABLE contracts ADD COLUMN card_holder TEXT NULL;
+        ALTER TABLE contracts ADD COLUMN card_last4 TEXT NULL;
+        ALTER TABLE contracts ADD COLUMN card_expiry_month INTEGER NULL;
+        ALTER TABLE contracts ADD COLUMN card_expiry_year INTEGER NULL;
+
+        CREATE TABLE warranty_entries (
+            id TEXT PRIMARY KEY NOT NULL,
+            contract_id TEXT NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL,
+            entry_date TEXT NOT NULL,
+            description TEXT NOT NULL,
+            is_resolved INTEGER NOT NULL
+        );
+        CREATE INDEX ix_warranty_entries_contract ON warranty_entries(contract_id);
+        """,
     ];
 
     public static int CurrentVersion => Steps.Length;

@@ -13,6 +13,8 @@ using ContractTracker.Application.Formatting;
 using ContractTracker.Application.Settings;
 using ContractTracker.Application.Workspaces;
 using ContractTracker.Desktop.Controls;
+using ContractTracker.Desktop.Localization;
+using ContractTracker.Domain.Localization;
 using ContractTracker.Desktop.Services;
 using ContractTracker.Domain.Contracts;
 
@@ -38,6 +40,9 @@ public partial class MainViewModel : ViewModelBase
     private IReadOnlyList<Category> _categories = [];
     private bool _isInitializing;
     private bool _suppressEditorOpen;
+    private bool _isRefreshingLanguage;
+
+    private static readonly int[] TimelineRangeMonths = [6, 12, 24, 36];
 
     public MainViewModel(
         IWorkspaceDatabase workspaceDatabase,
@@ -55,11 +60,9 @@ public partial class MainViewModel : ViewModelBase
         _updates = updates;
     }
 
-    public IReadOnlyList<SelectionOption<NumberFormatPreference>> NumberFormatOptions { get; } =
-    [
-        new(NumberFormatPreference.Switzerland, "Schweiz (de-CH)"),
-        new(NumberFormatPreference.Germany, "Deutschland (de-DE)"),
-    ];
+    // Auswahllisten mit übersetzten Texten werden beim Sprachwechsel neu erzeugt.
+    [ObservableProperty]
+    public partial IReadOnlyList<SelectionOption<NumberFormatPreference>> NumberFormatOptions { get; set; } = CreateNumberFormatOptions();
 
     // Navigation
     [ObservableProperty]
@@ -72,8 +75,7 @@ public partial class MainViewModel : ViewModelBase
 
     // Einstellungen
     [ObservableProperty]
-    public partial SelectionOption<NumberFormatPreference> SelectedNumberFormat { get; set; } =
-        new(NumberFormatPreference.Switzerland, "Schweiz (de-CH)");
+    public partial SelectionOption<NumberFormatPreference> SelectedNumberFormat { get; set; } = CreateNumberFormatOptions()[0];
 
     public string NumberFormatPreview => NumberFormatService.FormatMoney(1234.50m, "CHF", CurrentNumberFormat);
 
@@ -83,7 +85,7 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>Zeigt das Passwort im Klartext; wird nach jedem Entsperren wieder verborgen.</summary>
     [ObservableProperty] public partial bool IsPasswordRevealed { get; set; }
-    [ObservableProperty] public partial string WorkspaceState { get; set; } = "Gesperrt";
+    [ObservableProperty] public partial string WorkspaceState { get; set; } = DesktopTexts.Get("Workspace_Locked");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLocked))]
@@ -92,7 +94,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsLocked => !IsUnlocked;
 
     [ObservableProperty] public partial bool IsBusy { get; set; }
-    [ObservableProperty] public partial string StatusMessage { get; set; } = "Bereit.";
+    [ObservableProperty] public partial string StatusMessage { get; set; } = DesktopTexts.Get("Status_Ready");
 
     // Übersicht
     [ObservableProperty] public partial int ContractCount { get; set; }
@@ -100,18 +102,16 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial int IncompleteCount { get; set; }
     public ObservableCollection<DeadlineRowViewModel> Deadlines { get; } = [];
     public ObservableCollection<CostSummaryViewModel> Summaries { get; } = [];
+    public ObservableCollection<ExpiryRowViewModel> WarrantyRows { get; } = [];
+    public ObservableCollection<ExpiryRowViewModel> CardRows { get; } = [];
+    [ObservableProperty] public partial string WarrantyCasesText { get; set; } = string.Empty;
 
     // Timeline
-    public IReadOnlyList<SelectionOption<int>> TimelineRangeOptions { get; } =
-    [
-        new(6, "6 Monate"),
-        new(12, "12 Monate"),
-        new(24, "24 Monate"),
-        new(36, "36 Monate"),
-    ];
+    [ObservableProperty]
+    public partial IReadOnlyList<SelectionOption<int>> TimelineRangeOptions { get; set; } = CreateTimelineRangeOptions();
 
     [ObservableProperty]
-    public partial SelectionOption<int> SelectedTimelineRange { get; set; } = new(12, "12 Monate");
+    public partial SelectionOption<int> SelectedTimelineRange { get; set; } = CreateTimelineRangeOptions()[1];
 
     [ObservableProperty] public partial IReadOnlyList<TimelineAxisLabel> TimelineLabels { get; set; } = [];
     [ObservableProperty] public partial IReadOnlyList<double> TimelineGridLines { get; set; } = [];
@@ -120,8 +120,8 @@ public partial class MainViewModel : ViewModelBase
     // Kategorien (Badges)
     public ObservableCollection<BadgeViewModel> CategoryList { get; } = [];
 
-    public IReadOnlyList<ColorOption> ColorOptions { get; } =
-        Enum.GetValues<CategoryColor>().Select(color => new ColorOption(color, BadgePalette.Label(color))).ToArray();
+    [ObservableProperty]
+    public partial IReadOnlyList<ColorOption> ColorOptions { get; set; } = CreateColorOptions();
 
     [ObservableProperty] public partial string NewCategoryName { get; set; } = string.Empty;
 
@@ -132,16 +132,11 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial string SearchText { get; set; } = string.Empty;
     public ObservableCollection<ContractRowViewModel> ContractRows { get; } = [];
 
-    public IReadOnlyList<SelectionOption<ContractListFilter>> ContractFilterOptions { get; } =
-    [
-        new(ContractListFilter.Current, "Aktuelle"),
-        new(ContractListFilter.Historical, "Historische"),
-        new(ContractListFilter.All, "Alle"),
-    ];
+    [ObservableProperty]
+    public partial IReadOnlyList<SelectionOption<ContractListFilter>> ContractFilterOptions { get; set; } = CreateContractFilterOptions();
 
     [ObservableProperty]
-    public partial SelectionOption<ContractListFilter> SelectedContractFilter { get; set; } =
-        new(ContractListFilter.Current, "Aktuelle");
+    public partial SelectionOption<ContractListFilter> SelectedContractFilter { get; set; } = CreateContractFilterOptions()[0];
 
     [ObservableProperty] public partial string ContractCountsText { get; set; } = string.Empty;
 
@@ -156,7 +151,8 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Während ungespeicherter Änderungen ist die Liste gesperrt, damit nichts verloren geht.</summary>
     public bool IsListEnabled => Editor is null || !Editor.IsDirty;
 
-    private NumberFormatPreference CurrentNumberFormat => SelectedNumberFormat.Value;
+    // Während des Sprachwechsels kann die ComboBox die Auswahl kurz auf null setzen.
+    private NumberFormatPreference CurrentNumberFormat => SelectedNumberFormat?.Value ?? NumberFormatPreference.Switzerland;
 
     private DateOnly Today => DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
 
@@ -167,12 +163,13 @@ public partial class MainViewModel : ViewModelBase
         {
             var settings = await _deviceSettingsStore.LoadAsync();
             SelectedNumberFormat = NumberFormatOptions.First(option => option.Value == settings.NumberFormat);
+            SelectedLanguage = LanguageOptions.First(option => option.Value == TextCulture.Language);
             WorkspacePath = settings.LastWorkspacePath ?? string.Empty;
-            StatusMessage = "Lokale Einstellungen geladen. Bitte den Arbeitsbereich entsperren.";
+            StatusMessage = DesktopTexts.Get("Status_SettingsLoaded");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            StatusMessage = "Lokale Einstellungen konnten nicht gelesen werden; es gelten die Standardwerte.";
+            StatusMessage = DesktopTexts.Get("Status_SettingsReadFailed");
         }
         finally
         {
@@ -189,9 +186,12 @@ public partial class MainViewModel : ViewModelBase
     }
 
     // Version und Updates
-    public string AppVersionText { get; } = $"Version {AppVersion.Current}";
+    [ObservableProperty] public partial string AppVersionText { get; set; } = DesktopTexts.Format("App_Version", AppVersion.Current);
 
-    [ObservableProperty] public partial string UpdateStatus { get; set; } = "Noch nicht geprüft.";
+    /// <summary>Letztes Ergebnis, damit die Meldung beim Sprachwechsel neu formuliert werden kann.</summary>
+    private UpdateCheckResult? _lastUpdate;
+
+    [ObservableProperty] public partial string UpdateStatus { get; set; } = UpdateText(null);
     [ObservableProperty] public partial bool IsUpdateAvailable { get; set; }
     [ObservableProperty] public partial bool IsCheckingForUpdates { get; set; }
 
@@ -209,11 +209,12 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var result = await _updates.CheckAsync();
-            UpdateStatus = result.Message;
+            _lastUpdate = result;
+            UpdateStatus = UpdateText(result);
             IsUpdateAvailable = result.State == UpdateCheckState.Available;
             if (!silent || IsUpdateAvailable)
             {
-                StatusMessage = result.Message;
+                StatusMessage = UpdateStatus;
             }
         }
         finally
@@ -227,24 +228,33 @@ public partial class MainViewModel : ViewModelBase
     {
         if (Editor?.IsDirty == true)
         {
-            StatusMessage = "Vor dem Update bitte die offenen Änderungen speichern oder verwerfen.";
+            StatusMessage = DesktopTexts.Get("Update_SaveFirst");
             CurrentPage = AppPage.Contracts;
             return;
         }
 
+        if (!await _dialogs.ConfirmAsync(
+                DesktopTexts.Get("Confirm_UpdateTitle"),
+                DesktopTexts.Get("Confirm_UpdateMessage"),
+                DesktopTexts.Get("Confirm_UpdateAction")))
+        {
+            return;
+        }
+
         IsBusy = true;
-        UpdateStatus = "Update wird heruntergeladen …";
+        UpdateStatus = DesktopTexts.Get("Update_Downloading");
         // Datenbank sauber schliessen; die App startet nach dem Update neu.
         await CloseSessionAsync();
         IsUnlocked = false;
-        WorkspaceState = "Gesperrt";
+        WorkspaceState = DescribeWorkspaceState();
         Editor = null;
         _contracts = [];
         RefreshViews();
 
-        var message = await _updates.DownloadAndRestartAsync();
-        UpdateStatus = message;
-        StatusMessage = message;
+        var outcome = await _updates.DownloadAndRestartAsync();
+        _lastUpdate = outcome;
+        UpdateStatus = UpdateText(outcome);
+        StatusMessage = UpdateStatus;
         IsBusy = false;
     }
 
@@ -260,24 +270,132 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void Navigate(AppPage page) => CurrentPage = page;
 
+    // Sprachnamen stehen bewusst in der jeweiligen Sprache, damit man sie immer findet.
+    public IReadOnlyList<SelectionOption<AppLanguage>> LanguageOptions { get; } =
+    [
+        new(AppLanguage.German, "Deutsch"),
+        new(AppLanguage.English, "English"),
+    ];
+
+    [ObservableProperty]
+    public partial SelectionOption<AppLanguage> SelectedLanguage { get; set; } = new(TextCulture.Language, TextCulture.Language == AppLanguage.English ? "English" : "Deutsch");
+
+    partial void OnSelectedLanguageChanged(SelectionOption<AppLanguage> value)
+    {
+        if (_isInitializing || value.Value == TextCulture.Language)
+        {
+            return;
+        }
+
+        LanguageService.Apply(value.Value);
+        RefreshAfterLanguageChange();
+        StatusMessage = DesktopTexts.Get("Status_LanguageChanged");
+        _ = SaveDeviceSettingsAsync();
+    }
+
+    /// <summary>Baut Texte neu auf, die im ViewModel berechnet werden.</summary>
+    private void RefreshAfterLanguageChange()
+    {
+        var numberFormat = CurrentNumberFormat;
+        var range = SelectedTimelineRange?.Value ?? 12;
+        var filter = SelectedContractFilter?.Value ?? ContractListFilter.Current;
+        var color = NewCategoryColor?.Value ?? CategoryColor.Teal;
+
+        _isRefreshingLanguage = true;
+        try
+        {
+            NumberFormatOptions = CreateNumberFormatOptions();
+            SelectedNumberFormat = NumberFormatOptions.First(option => option.Value == numberFormat);
+            TimelineRangeOptions = CreateTimelineRangeOptions();
+            SelectedTimelineRange = TimelineRangeOptions.FirstOrDefault(option => option.Value == range) ?? TimelineRangeOptions[1];
+            ContractFilterOptions = CreateContractFilterOptions();
+            SelectedContractFilter = ContractFilterOptions.First(option => option.Value == filter);
+            ColorOptions = CreateColorOptions();
+            NewCategoryColor = ColorOptions.First(option => option.Value == color);
+        }
+        finally
+        {
+            _isRefreshingLanguage = false;
+        }
+
+        WorkspaceState = DescribeWorkspaceState();
+        UpdateStatus = UpdateText(_lastUpdate);
+        AppVersionText = DesktopTexts.Format("App_Version", AppVersion.Current);
+        OnPropertyChanged(nameof(NumberFormatPreview));
+        Editor?.RefreshLanguage();
+        RefreshViews();
+    }
+
+    private static SelectionOption<NumberFormatPreference>[] CreateNumberFormatOptions() =>
+    [
+        new(NumberFormatPreference.Switzerland, DesktopTexts.Get("NumberFormat_Switzerland")),
+        new(NumberFormatPreference.Germany, DesktopTexts.Get("NumberFormat_Germany")),
+    ];
+
+    private static SelectionOption<int>[] CreateTimelineRangeOptions() =>
+        TimelineRangeMonths.Select(months => new SelectionOption<int>(months, DesktopTexts.Format("Timeline_Months", months))).ToArray();
+
+    private static SelectionOption<ContractListFilter>[] CreateContractFilterOptions() =>
+    [
+        new(ContractListFilter.Current, DesktopTexts.Get("Filter_Current")),
+        new(ContractListFilter.Historical, DesktopTexts.Get("Filter_Historical")),
+        new(ContractListFilter.All, DesktopTexts.Get("Filter_All")),
+    ];
+
+    private static ColorOption[] CreateColorOptions() =>
+        Enum.GetValues<CategoryColor>().Select(color => new ColorOption(color, BadgePalette.Label(color))).ToArray();
+
+    private string DescribeWorkspaceState() =>
+        IsUnlocked && _session is not null
+            ? DesktopTexts.Format("Workspace_Unlocked", _session.Info.SchemaVersion, _session.Info.EncryptionProvider)
+            : DesktopTexts.Get("Workspace_Locked");
+
+    private static string UpdateText(UpdateCheckResult? result) => result?.State switch
+    {
+        null => DesktopTexts.Get("Update_NotChecked"),
+        UpdateCheckState.UpToDate => DesktopTexts.Format("Update_UpToDate", AppVersion.Current),
+        UpdateCheckState.Available => DesktopTexts.Format("Update_Available", result.AvailableVersion, AppVersion.Current),
+        UpdateCheckState.NotInstalled => DesktopTexts.Get("Update_NotInstalled"),
+        UpdateCheckState.Installing => DesktopTexts.Get("Update_Installing"),
+        UpdateCheckState.InstallFailed => DesktopTexts.Format("Update_Failed", result.ErrorDetail),
+        _ => DesktopTexts.Format("Update_CheckFailed", result.ErrorDetail),
+    };
+
     partial void OnSelectedNumberFormatChanged(SelectionOption<NumberFormatPreference> value)
     {
+        if (_isRefreshingLanguage || value is null)
+        {
+            return;
+        }
+
         OnPropertyChanged(nameof(NumberFormatPreview));
         Editor?.RefreshFormatting();
         RefreshViews();
 
         if (!_isInitializing)
         {
-            StatusMessage = $"Zahlenformat auf {value.Label} umgestellt.";
+            StatusMessage = DesktopTexts.Format("Status_NumberFormatChanged", value.Label);
             _ = SaveDeviceSettingsAsync();
         }
     }
 
     partial void OnSearchTextChanged(string value) => RefreshContractRows();
 
-    partial void OnSelectedContractFilterChanged(SelectionOption<ContractListFilter> value) => RefreshContractRows();
+    partial void OnSelectedContractFilterChanged(SelectionOption<ContractListFilter> value)
+    {
+        if (!_isRefreshingLanguage && value is not null)
+        {
+            RefreshContractRows();
+        }
+    }
 
-    partial void OnSelectedTimelineRangeChanged(SelectionOption<int> value) => RefreshTimeline();
+    partial void OnSelectedTimelineRangeChanged(SelectionOption<int> value)
+    {
+        if (!_isRefreshingLanguage && value is not null)
+        {
+            RefreshTimeline();
+        }
+    }
 
     partial void OnSelectedContractChanged(ContractRowViewModel? value)
     {
@@ -313,7 +431,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task PickWorkspaceFolderAsync()
     {
-        var folder = await _dialogs.PickFolderAsync("Ordner für den Arbeitsbereich wählen");
+        var folder = await _dialogs.PickFolderAsync(DesktopTexts.Get("Picker_WorkspaceFolder"));
         if (folder is not null)
         {
             WorkspacePath = folder;
@@ -337,20 +455,20 @@ public partial class MainViewModel : ViewModelBase
     {
         if (Editor?.IsDirty == true)
         {
-            StatusMessage = "Es gibt ungespeicherte Änderungen. Bitte zuerst speichern oder verwerfen.";
+            StatusMessage = DesktopTexts.Get("Status_UnsavedChanges");
             CurrentPage = AppPage.Contracts;
             return;
         }
 
         await CloseSessionAsync();
         IsUnlocked = false;
-        WorkspaceState = "Gesperrt";
+        WorkspaceState = DescribeWorkspaceState();
         Editor = null;
         SelectedContract = null;
         _contracts = [];
         _categories = [];
         RefreshViews();
-        StatusMessage = "Arbeitsbereich gesperrt.";
+        StatusMessage = DesktopTexts.Get("Status_Locked");
     }
 
     [RelayCommand]
@@ -376,7 +494,7 @@ public partial class MainViewModel : ViewModelBase
         var (contract, errors) = Editor.Build();
         if (contract is null)
         {
-            StatusMessage = "Nicht gespeichert: " + string.Join(" ", errors);
+            StatusMessage = DesktopTexts.Format("Status_NotSaved", string.Join(" ", errors));
             return;
         }
 
@@ -387,15 +505,15 @@ public partial class MainViewModel : ViewModelBase
             Editor.SetChangeLog(await _session.Contracts.GetChangeLogAsync(contract.Id));
             await ReloadContractsAsync();
             OnPropertyChanged(nameof(IsListEnabled));
-            StatusMessage = $"„{contract.Title}\" gespeichert.";
+            StatusMessage = DesktopTexts.Format("Status_Saved", contract.Title);
         }
         catch (ContractValidationException exception)
         {
-            StatusMessage = "Nicht gespeichert: " + exception.Message;
+            StatusMessage = DesktopTexts.Format("Status_NotSaved", exception.Message);
         }
         catch (WorkspaceException exception)
         {
-            StatusMessage = "Nicht gespeichert: " + exception.Message;
+            StatusMessage = DesktopTexts.Format("Status_NotSaved", exception.Message);
         }
     }
 
@@ -407,17 +525,26 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        var stored = _contracts.FirstOrDefault(contract => contract.Id == Editor.ContractId);
-        if (Editor.IsNew || stored is null)
+        if (Editor.IsDirty && !await _dialogs.ConfirmAsync(
+                DesktopTexts.Get("Confirm_DiscardTitle"),
+                DesktopTexts.Get("Confirm_DiscardMessage"),
+                DesktopTexts.Get("Confirm_DiscardAction")))
         {
-            Editor = null;
+            return;
         }
-        else
+
+        var stored = _contracts.FirstOrDefault(contract => contract.Id == Editor.ContractId);
+        var wasNew = Editor.IsNew;
+
+        // Die geänderte Maske zuerst schliessen: OpenEditorAsync ersetzt absichtlich keine
+        // Maske mit ungespeicherten Änderungen und hätte den alten Stand sonst behalten.
+        Editor = null;
+        if (!wasNew && stored is not null)
         {
             await OpenEditorAsync(stored, isNew: false);
         }
 
-        StatusMessage = "Änderungen verworfen.";
+        StatusMessage = DesktopTexts.Get("Status_Discarded");
     }
 
     [RelayCommand]
@@ -426,11 +553,11 @@ public partial class MainViewModel : ViewModelBase
         var events = DeadlineCalendarService.CreateNoticeDeadlineEvents(_contracts);
         if (events.Count == 0)
         {
-            StatusMessage = "Keine Verträge mit gesichertem Kündigungstermin vorhanden.";
+            StatusMessage = DesktopTexts.Get("Status_NoCalendarDeadlines");
             return;
         }
 
-        await ExportAsync(events, "contracttracker-kuendigungstermine");
+        await ExportAsync(events, DesktopTexts.Get("Calendar_FileNameAll"));
     }
 
     [RelayCommand]
@@ -438,24 +565,24 @@ public partial class MainViewModel : ViewModelBase
     {
         if (Editor?.TryBuildForPreview() is not { } contract)
         {
-            StatusMessage = "Der Vertrag ist noch nicht vollständig erfasst.";
+            StatusMessage = DesktopTexts.Get("Status_ContractIncomplete");
             return;
         }
 
         if (Editor.IsDirty)
         {
-            StatusMessage = "Bitte zuerst speichern, damit der Kalendereintrag dem gespeicherten Stand entspricht.";
+            StatusMessage = DesktopTexts.Get("Status_SaveBeforeCalendar");
             return;
         }
 
         var events = DeadlineCalendarService.CreateNoticeDeadlineEvents([contract]);
         if (events.Count == 0)
         {
-            StatusMessage = "Für diesen Vertrag gibt es keinen gesicherten Kündigungstermin.";
+            StatusMessage = DesktopTexts.Get("Status_NoContractDeadline");
             return;
         }
 
-        await ExportAsync(events, "contracttracker-kuendigungstermin");
+        await ExportAsync(events, DesktopTexts.Get("Calendar_FileNameOne"));
     }
 
     private async Task ExportAsync(IReadOnlyList<CalendarEvent> events, string fileName)
@@ -463,19 +590,19 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var saved = await _dialogs.SaveTextFileAsync(
-                "Kündigungstermine als Kalenderdatei exportieren",
+                DesktopTexts.Get("Picker_ExportCalendar"),
                 $"{fileName}.{_calendarWriter.FileExtension}",
                 _calendarWriter.FileExtension,
-                "iCalendar-Datei",
+                DesktopTexts.Get("Picker_CalendarFileType"),
                 _calendarWriter.Write(events));
 
             StatusMessage = saved
-                ? $"{events.Count} Termin(e) exportiert. Die Datei kann in Outlook oder Apple Kalender importiert werden."
-                : "Export abgebrochen.";
+                ? DesktopTexts.Format("Status_CalendarExported", events.Count)
+                : DesktopTexts.Get("Status_ExportCancelled");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            StatusMessage = $"Export fehlgeschlagen: {exception.Message}";
+            StatusMessage = DesktopTexts.Format("Status_ExportFailed", exception.Message);
         }
     }
 
@@ -490,8 +617,8 @@ public partial class MainViewModel : ViewModelBase
         if (Editor?.IsDirty == true)
         {
             StatusMessage = Editor.ContractId == contractId
-                ? "Dieser Vertrag ist bereits geöffnet und hat ungespeicherte Änderungen."
-                : "Es gibt ungespeicherte Änderungen. Bitte zuerst speichern oder verwerfen.";
+                ? DesktopTexts.Get("Status_AlreadyOpenDirty")
+                : DesktopTexts.Get("Status_UnsavedChanges");
             return;
         }
 
@@ -506,7 +633,7 @@ public partial class MainViewModel : ViewModelBase
 
         if (row is null)
         {
-            StatusMessage = "Der Vertrag wurde nicht gefunden.";
+            StatusMessage = DesktopTexts.Get("Status_ContractNotFound");
             return;
         }
 
@@ -522,11 +649,11 @@ public partial class MainViewModel : ViewModelBase
     {
         if (Editor?.IsDirty == true)
         {
-            StatusMessage = "Es gibt ungespeicherte Änderungen. Bitte zuerst speichern oder verwerfen.";
+            StatusMessage = DesktopTexts.Get("Status_UnsavedChanges");
             return;
         }
 
-        var editor = new ContractEditorViewModel(contract, isNew, _categories, () => CurrentNumberFormat, () => Today);
+        var editor = new ContractEditorViewModel(contract, isNew, _categories, () => CurrentNumberFormat, () => Today, _dialogs.ConfirmAsync);
         Editor = editor;
 
         if (!isNew && _session is not null)
@@ -560,11 +687,11 @@ public partial class MainViewModel : ViewModelBase
     {
         if (_session is null || Editor is not { CanAttach: true } editor)
         {
-            StatusMessage = "Bitte den Vertrag zuerst speichern, bevor Dateien angehängt werden.";
+            StatusMessage = DesktopTexts.Get("Status_SaveBeforeAttach");
             return;
         }
 
-        var paths = await _dialogs.PickFilesAsync("Dateien an den Vertrag anhängen");
+        var paths = await _dialogs.PickFilesAsync(DesktopTexts.Get("Picker_AttachFiles"));
         if (paths.Count == 0)
         {
             return;
@@ -587,8 +714,8 @@ public partial class MainViewModel : ViewModelBase
 
         await RefreshEditorAfterAttachmentChangeAsync(editor);
         StatusMessage = errors.Count == 0
-            ? $"{added} Datei(en) verschlüsselt angehängt."
-            : $"{added} Datei(en) angehängt. Nicht angehängt: {string.Join(" ", errors)}";
+            ? DesktopTexts.Format("Status_FilesAttached", added)
+            : DesktopTexts.Format("Status_FilesAttachedPartly", added, string.Join(" ", errors));
     }
 
     [RelayCommand]
@@ -599,7 +726,7 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        var folder = await _dialogs.PickFolderAsync("Zielordner für die Dateien wählen");
+        var folder = await _dialogs.PickFolderAsync(DesktopTexts.Get("Picker_ExportFolder"));
         if (folder is null)
         {
             return;
@@ -623,8 +750,8 @@ public partial class MainViewModel : ViewModelBase
         }
 
         StatusMessage = errors.Count == 0
-            ? $"{exported} Datei(en) entschlüsselt nach {folder} exportiert."
-            : $"{exported} Datei(en) exportiert. Fehler: {string.Join(" ", errors)}";
+            ? DesktopTexts.Format("Status_FilesExported", exported, folder)
+            : DesktopTexts.Format("Status_FilesExportedPartly", exported, string.Join(" ", errors));
     }
 
     private async Task OpenAttachmentAsync(AttachmentRowViewModel row)
@@ -638,8 +765,8 @@ public partial class MainViewModel : ViewModelBase
         {
             var path = await _session.Attachments.ExtractForViewingAsync(row.Attachment.Id);
             StatusMessage = await _dialogs.LaunchFileAsync(path)
-                ? $"„{row.FileName}\" geöffnet. Die entschlüsselte Ansichtskopie wird beim Sperren oder Beenden entfernt."
-                : $"„{row.FileName}\" konnte nicht mit einem Programm geöffnet werden.";
+                ? DesktopTexts.Format("Status_FileOpened", row.FileName)
+                : DesktopTexts.Format("Status_FileNotOpened", row.FileName);
         }
         catch (Exception exception) when (exception is WorkspaceException or IOException or UnauthorizedAccessException)
         {
@@ -657,10 +784,10 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var saved = await _dialogs.SaveFileAsync(
-                "Datei entschlüsselt exportieren",
+                DesktopTexts.Get("Picker_ExportFile"),
                 row.FileName,
                 stream => _session.Attachments.ExportAsync(row.Attachment.Id, stream));
-            StatusMessage = saved ? $"„{row.FileName}\" exportiert." : "Export abgebrochen.";
+            StatusMessage = saved ? DesktopTexts.Format("Status_FileExported", row.FileName) : DesktopTexts.Get("Status_ExportCancelled");
         }
         catch (Exception exception) when (exception is WorkspaceException or IOException or UnauthorizedAccessException)
         {
@@ -675,11 +802,19 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
+        if (!await _dialogs.ConfirmAsync(
+                DesktopTexts.Get("Confirm_DeleteFileTitle"),
+                DesktopTexts.Format("Confirm_DeleteFileMessage", row.FileName),
+                DesktopTexts.Get("Confirm_DeleteFileAction")))
+        {
+            return;
+        }
+
         try
         {
             await _session.Attachments.DeleteAsync(row.Attachment.Id);
             await RefreshEditorAfterAttachmentChangeAsync(editor);
-            StatusMessage = $"„{row.FileName}\" entfernt.";
+            StatusMessage = DesktopTexts.Format("Status_FileRemoved", row.FileName);
         }
         catch (Exception exception) when (exception is WorkspaceException or IOException or UnauthorizedAccessException)
         {
@@ -726,10 +861,10 @@ public partial class MainViewModel : ViewModelBase
             IsUnlocked = false;
 
             _session = await operation();
-            WorkspaceState = $"Entsperrt · Schema {_session.Info.SchemaVersion} · {_session.Info.EncryptionProvider}";
             IsUnlocked = true;
+            WorkspaceState = DescribeWorkspaceState();
             await ReloadContractsAsync();
-            StatusMessage = "Verschlüsselter Arbeitsbereich ist bereit.";
+            StatusMessage = DesktopTexts.Get("Status_WorkspaceReady");
             CurrentPage = AppPage.Overview;
             await SaveDeviceSettingsAsync();
         }
@@ -739,7 +874,7 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (FileNotFoundException)
         {
-            StatusMessage = "Im gewählten Ordner wurde kein Arbeitsbereich gefunden.";
+            StatusMessage = DesktopTexts.Get("Status_WorkspaceNotFound");
         }
         catch (WorkspaceException exception)
         {
@@ -751,7 +886,7 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (UnauthorizedAccessException)
         {
-            StatusMessage = "Keine Berechtigung für den gewählten Ordner.";
+            StatusMessage = DesktopTexts.Get("Status_FolderNoPermission");
         }
         finally
         {
@@ -812,6 +947,8 @@ public partial class MainViewModel : ViewModelBase
                 Labels.DeadlineSummary(item.Result, today)));
         }
 
+        RefreshWarrantiesAndCards(today);
+
         Summaries.Clear();
         foreach (var summary in CostSummaryService.CreateSummaries(_contracts
             .Where(contract => contract.Status is not (ContractStatus.Terminated or ContractStatus.Expired or ContractStatus.Archived))
@@ -842,7 +979,7 @@ public partial class MainViewModel : ViewModelBase
             await _session.Categories.SaveAsync(category);
             NewCategoryName = string.Empty;
             await ReloadAfterCategoryChangeAsync();
-            StatusMessage = $"Kategorie „{category.Name}\" angelegt.";
+            StatusMessage = DesktopTexts.Format("Status_CategoryCreated", category.Name);
         }
         catch (ArgumentException exception)
         {
@@ -865,11 +1002,19 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
+        if (!await _dialogs.ConfirmAsync(
+                DesktopTexts.Get("Confirm_DeleteCategoryTitle"),
+                DesktopTexts.Format("Confirm_DeleteCategoryMessage", badge.Name),
+                DesktopTexts.Get("Confirm_DeleteCategoryAction")))
+        {
+            return;
+        }
+
         try
         {
             await _session.Categories.DeleteAsync(badge.Category.Id);
             await ReloadAfterCategoryChangeAsync();
-            StatusMessage = $"Kategorie „{badge.Name}\" gelöscht und von allen Verträgen entfernt.";
+            StatusMessage = DesktopTexts.Format("Status_CategoryDeleted", badge.Name);
         }
         catch (WorkspaceException exception)
         {
@@ -907,11 +1052,11 @@ public partial class MainViewModel : ViewModelBase
     {
         var today = Today;
         var timeline = ContractTimelineService.Create(_contracts, _categories, today, SelectedTimelineRange.Value);
-        var culture = System.Globalization.CultureInfo.GetCultureInfo("de-CH");
+        var culture = TextCulture.Current;
 
         TimelineLabels =
         [
-            new TimelineAxisLabel(0, "Heute"),
+            new TimelineAxisLabel(0, DesktopTexts.Get("Timeline_Today")),
             .. timeline.Ticks
                 .Where(tick => tick.Position > 0.04)
                 .Select(tick => new TimelineAxisLabel(tick.Position, tick.Date.ToString("MMM yy", culture))),
@@ -922,10 +1067,10 @@ public partial class MainViewModel : ViewModelBase
         foreach (var group in timeline.Groups)
         {
             var badge = new BadgeViewModel(group.Category);
-            var count = group.Entries.Count == 1 ? "1 Vertrag" : $"{group.Entries.Count} Verträge";
+            var count = group.Entries.Count == 1 ? DesktopTexts.Get("Timeline_OneContract") : DesktopTexts.Format("Timeline_Contracts", group.Entries.Count);
             var next = group.NextTermEnd is { } nextEnd
-                ? $"nächstes Laufzeitende {RemainingPhrase(today, nextEnd)}"
-                : "kein Laufzeitende erfasst";
+                ? DesktopTexts.Format("Timeline_NextEnd", RemainingPhrase(today, nextEnd))
+                : DesktopTexts.Get("Timeline_NoEnd");
 
             TimelineGroups.Add(new TimelineGroupViewModel(
                 badge,
@@ -937,7 +1082,7 @@ public partial class MainViewModel : ViewModelBase
                     DescribeTerm(entry, today),
                     entry.Notice.Kind == NoticeDeadlineKind.NotApplicable
                         ? string.Empty
-                        : $"Kündigung: {Labels.DeadlineSummary(entry.Notice, today)}",
+                        : DesktopTexts.Format("Timeline_Notice", Labels.DeadlineSummary(entry.Notice, today)),
                     entry.BarStart,
                     entry.BarEnd,
                     entry.ContinuesBeyondRange,
@@ -948,36 +1093,84 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    private void RefreshWarrantiesAndCards(DateOnly today)
+    {
+        var overview = WarrantyAndPaymentOverviewService.Create(_contracts, today);
+
+        WarrantyRows.Clear();
+        foreach (var item in overview.Warranties)
+        {
+            var open = item.OpenEntries switch
+            {
+                0 => string.Empty,
+                1 => DesktopTexts.Get("Warranty_OneOpenSuffix"),
+                _ => DesktopTexts.Format("Warranty_OpenSuffix", item.OpenEntries),
+            };
+            WarrantyRows.Add(new ExpiryRowViewModel(
+                item.Contract.Id,
+                item.Contract.Title,
+                item.Contract.PartnerName,
+                ExpiryText(DesktopTexts.Get("Expiry_Warranty"), item.WarrantyEnd, item.DaysRemaining) + open,
+                item.IsExpired));
+        }
+
+        CardRows.Clear();
+        foreach (var item in overview.Cards)
+        {
+            CardRows.Add(new ExpiryRowViewModel(
+                item.Contract.Id,
+                item.Contract.Title,
+                item.Card.Display,
+                ExpiryText(DesktopTexts.Get("Expiry_Card"), item.ValidUntil, item.DaysRemaining),
+                item.IsExpired));
+        }
+
+        WarrantyCasesText = overview.OpenWarrantyCases switch
+        {
+            0 => DesktopTexts.Get("Warranty_NoOpenCases"),
+            1 => DesktopTexts.Get("Warranty_OneOpenCase"),
+            _ => DesktopTexts.Format("Warranty_OpenCases", overview.OpenWarrantyCases),
+        };
+    }
+
+    private static string ExpiryText(string subject, DateOnly end, int days) => days switch
+    {
+        -1 => DesktopTexts.Format("Expiry_ExpiredDay", subject, Labels.Date(end)),
+        < 0 => DesktopTexts.Format("Expiry_ExpiredDays", subject, -days, Labels.Date(end)),
+        0 => DesktopTexts.Format("Expiry_EndsToday", subject, Labels.Date(end)),
+        _ => DesktopTexts.Format("Expiry_ValidUntil", subject, Labels.Date(end), SpanText(CalendarSpan.Between(end.AddDays(-days), end))),
+    };
+
     private static string DescribeTerm(TimelineEntry entry, DateOnly today)
     {
         var text = entry.State switch
         {
-            TimelineEntryState.OpenEnded => "Unbefristet",
-            TimelineEntryState.EndUnknown => "⚠ Laufzeitende noch offen",
+            TimelineEntryState.OpenEnded => DesktopTexts.Get("Timeline_OpenEnded"),
+            TimelineEntryState.EndUnknown => DesktopTexts.Get("Timeline_EndUnknown"),
             _ => entry.TermEnd == today
-                ? $"Endet heute ({Labels.Date(today)})"
-                : $"Noch {SpanText(entry.Remaining!)} · bis {Labels.Date(entry.TermEnd!.Value)}",
+                ? DesktopTexts.Format("Timeline_EndsToday", Labels.Date(today))
+                : DesktopTexts.Format("Timeline_Remaining", SpanText(entry.Remaining!), Labels.Date(entry.TermEnd!.Value)),
         };
 
         if (entry.Contract.TermStart is { } start && start > today)
         {
-            text += $" · beginnt {Labels.Date(start)}";
+            text += DesktopTexts.Format("Timeline_Starts", Labels.Date(start));
         }
 
         if (entry.Contract.Status == ContractStatus.Terminated)
         {
-            text += " · gekündigt";
+            text += DesktopTexts.Get("Timeline_Terminated");
         }
         else if (entry.Contract.RenewalType == RenewalType.Automatic && entry.State == TimelineEntryState.Running)
         {
-            text += " · ↻ verlängert sich automatisch";
+            text += DesktopTexts.Get("Timeline_Renews");
         }
 
         return text;
     }
 
     private static string RemainingPhrase(DateOnly today, DateOnly end) =>
-        end == today ? "heute" : $"in {SpanText(CalendarSpan.Between(today, end))} ({Labels.Date(end)})";
+        end == today ? DesktopTexts.Get("Timeline_PhraseToday") : DesktopTexts.Format("Timeline_PhraseIn", SpanText(CalendarSpan.Between(today, end)), Labels.Date(end));
 
     private static string SpanText(CalendarSpan span)
     {
@@ -986,17 +1179,17 @@ public partial class MainViewModel : ViewModelBase
         var parts = new List<string>();
         if (years > 0)
         {
-            parts.Add(years == 1 ? "1 Jahr" : $"{years} Jahre");
+            parts.Add(years == 1 ? DesktopTexts.Get("Span_OneYear") : DesktopTexts.Format("Span_Years", years));
         }
 
         if (months > 0)
         {
-            parts.Add(months == 1 ? "1 Monat" : $"{months} Monate");
+            parts.Add(months == 1 ? DesktopTexts.Get("Span_OneMonth") : DesktopTexts.Format("Span_Months", months));
         }
 
         if (span.Days > 0 || parts.Count == 0)
         {
-            parts.Add(span.Days == 1 ? "1 Tag" : $"{span.Days} Tage");
+            parts.Add(span.Days == 1 ? DesktopTexts.Get("Span_OneDay") : DesktopTexts.Format("Span_Days", span.Days));
         }
 
         return string.Join(" ", parts);
@@ -1009,7 +1202,7 @@ public partial class MainViewModel : ViewModelBase
         var selectedId = SelectedContract?.Contract.Id;
 
         var historicalCount = _contracts.Count(contract => ContractLifecycle.IsHistorical(contract, today));
-        ContractCountsText = $"{_contracts.Count - historicalCount} aktuell · {historicalCount} historisch";
+        ContractCountsText = DesktopTexts.Format("Contracts_Counts", _contracts.Count - historicalCount, historicalCount);
 
         ContractRows.Clear();
         foreach (var item in DeadlineOverviewService.Create(_contracts, today))
@@ -1049,15 +1242,15 @@ public partial class MainViewModel : ViewModelBase
     {
         try
         {
-            await _deviceSettingsStore.SaveAsync(new DeviceSettings(CurrentNumberFormat, WorkspacePath));
+            await _deviceSettingsStore.SaveAsync(new DeviceSettings(CurrentNumberFormat, WorkspacePath, SelectedLanguage.Value));
         }
         catch (IOException)
         {
-            StatusMessage = "Lokale Einstellungen konnten nicht gespeichert werden.";
+            StatusMessage = DesktopTexts.Get("Status_SettingsSaveFailed");
         }
         catch (UnauthorizedAccessException)
         {
-            StatusMessage = "Keine Berechtigung zum Speichern der lokalen Einstellungen.";
+            StatusMessage = DesktopTexts.Get("Status_SettingsNoPermission");
         }
     }
 }
@@ -1100,6 +1293,14 @@ public sealed record TimelineRowViewModel(
 {
     public bool HasNoticeText => NoticeText.Length > 0;
 }
+
+/// <summary>Zeile mit Ablaufdatum (Garantie oder Karte) in der Übersicht.</summary>
+public sealed record ExpiryRowViewModel(
+    Guid ContractId,
+    string Title,
+    string Detail,
+    string ExpiryText,
+    bool IsExpired) : IContractLink;
 
 public sealed record DeadlineRowViewModel(
     Guid ContractId,

@@ -1,3 +1,4 @@
+using ContractTracker.Infrastructure.Localization;
 using System.Globalization;
 using ContractTracker.Application.Workspaces;
 using Microsoft.Data.Sqlite;
@@ -47,7 +48,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
 
         if (File.Exists(databasePath))
         {
-            throw new IOException("Im gewählten Arbeitsbereich ist bereits eine Datenbank vorhanden.");
+            throw new IOException(InfrastructureTexts.Get("Workspace.Error.AlreadyExists"));
         }
 
         var temporaryPath = Path.Combine(
@@ -91,7 +92,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
 
         if (!File.Exists(databasePath))
         {
-            throw new FileNotFoundException("Im gewählten Arbeitsbereich wurde keine Datenbank gefunden.", databasePath);
+            throw new FileNotFoundException(InfrastructureTexts.Get("Workspace.Error.NotFound"), databasePath);
         }
 
         return await OpenSessionAsync(workspacePath, password, cancellationToken);
@@ -121,8 +122,8 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
             if (schemaVersion < 1 || schemaVersion > SchemaMigrations.CurrentVersion)
             {
                 throw new WorkspaceException(schemaVersion < 1
-                    ? "Die Datei ist kein ContractTracker-Arbeitsbereich."
-                    : $"Der Arbeitsbereich hat die Schema-Version {schemaVersion}; diese App-Version unterstützt höchstens Version {SchemaMigrations.CurrentVersion}. Bitte die App aktualisieren.");
+                    ? InfrastructureTexts.Get("Workspace.Error.NotAWorkspace")
+                    : InfrastructureTexts.Format("Workspace.Error.NewerSchema", schemaVersion, SchemaMigrations.CurrentVersion));
             }
 
             await SchemaMigrations.MigrateAsync(connection, schemaVersion, _timeProvider, cancellationToken);
@@ -156,13 +157,13 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
         {
             SqliteNotADatabase => new WorkspaceAuthenticationException(exception),
             SqliteBusy or SqliteLocked => new WorkspaceException(
-                "Der Arbeitsbereich ist gerade gesperrt, etwa durch ein anderes Programm oder eine laufende Synchronisation. Bitte später erneut versuchen.",
+                InfrastructureTexts.Get("Workspace.Error.Locked"),
                 exception),
             SqliteCantOpen => new WorkspaceException(
-                "Die Datenbankdatei konnte nicht geöffnet werden. Bitte Pfad, Berechtigungen und Erreichbarkeit des Speicherorts prüfen.",
+                InfrastructureTexts.Get("Workspace.Error.CannotOpen"),
                 exception),
             _ => new WorkspaceException(
-                $"Zugriff auf den Arbeitsbereich fehlgeschlagen (SQLite-Fehler {exception.SqliteErrorCode}).",
+                InfrastructureTexts.Format("Workspace.Error.Sqlite", exception.SqliteErrorCode),
                 exception),
         };
 
@@ -201,7 +202,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
         var version = Convert.ToString(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
         if (string.IsNullOrWhiteSpace(version))
         {
-            throw new WorkspaceException("Die geladene SQLite-Bibliothek unterstützt SQLCipher nicht.");
+            throw new WorkspaceException(InfrastructureTexts.Get("Workspace.Error.NoSqlCipher"));
         }
 
         return version;
@@ -211,7 +212,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
     {
         if (string.IsNullOrWhiteSpace(workspacePath))
         {
-            throw new ArgumentException("Arbeitsbereichspfad ist erforderlich.", nameof(workspacePath));
+            throw new ArgumentException(InfrastructureTexts.Get("Workspace.Error.PathRequired"), nameof(workspacePath));
         }
 
         return Path.Combine(Path.GetFullPath(workspacePath), DatabaseFileName);
@@ -224,7 +225,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
         if (string.IsNullOrWhiteSpace(password) || password.Length < MinimumPasswordLength)
         {
             throw new ArgumentException(
-                $"Das Arbeitsbereich-Passwort muss mindestens {MinimumPasswordLength} Zeichen enthalten.",
+                InfrastructureTexts.Format("Workspace.Error.PasswordTooShort", MinimumPasswordLength),
                 nameof(password));
         }
     }
@@ -233,7 +234,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
     {
         if (string.IsNullOrEmpty(password))
         {
-            throw new ArgumentException("Bitte das Arbeitsbereich-Passwort eingeben.", nameof(password));
+            throw new ArgumentException(InfrastructureTexts.Get("Workspace.Error.PasswordRequired"), nameof(password));
         }
     }
 

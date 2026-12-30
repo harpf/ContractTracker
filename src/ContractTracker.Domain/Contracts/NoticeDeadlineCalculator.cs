@@ -1,3 +1,4 @@
+using ContractTracker.Domain.Localization;
 using System.Globalization;
 
 namespace ContractTracker.Domain.Contracts;
@@ -13,8 +14,6 @@ namespace ContractTracker.Domain.Contracts;
 /// </remarks>
 public static class NoticeDeadlineCalculator
 {
-    private static readonly CultureInfo DisplayCulture = CultureInfo.GetCultureInfo("de-CH");
-
     public static NoticeDeadlineResult Calculate(Contract contract)
     {
         ArgumentNullException.ThrowIfNull(contract);
@@ -26,7 +25,7 @@ public static class NoticeDeadlineCalculator
                 null,
                 null,
                 [],
-                [$"Der Vertrag hat den Status „{StatusLabel(contract.Status)}\"; es wird keine Kündigungsfrist überwacht."],
+                [DomainTexts.Format("Notice.NotApplicable", StatusLabel(contract.Status))],
                 []);
         }
 
@@ -36,18 +35,18 @@ public static class NoticeDeadlineCalculator
         {
             var steps = new List<string>
             {
-                $"Manuell gesetzter Termin: {Format(manualDeadline)}",
-                $"Begründung: {contract.ManualNoticeReason}",
+                DomainTexts.Format("Notice.Manual.Date", Format(manualDeadline)),
+                DomainTexts.Format("Notice.Manual.Reason", contract.ManualNoticeReason),
             };
 
             steps.Add(calculated.Deadline is { } calculatedDeadline
-                ? $"Zum Vergleich berechnet: {Format(calculatedDeadline)}"
-                : "Aus den erfassten Regeln lässt sich kein Vergleichstermin berechnen.");
+                ? DomainTexts.Format("Notice.Manual.Compared", Format(calculatedDeadline))
+                : DomainTexts.Get("Notice.Manual.NoComparison"));
 
             var hints = new List<string>(WeekendHints(manualDeadline));
             if (calculated.Deadline is { } other && other != manualDeadline)
             {
-                hints.Add("Der manuelle Termin weicht vom berechneten Termin ab.");
+                hints.Add(DomainTexts.Get("Notice.Manual.Differs"));
             }
 
             return new NoticeDeadlineResult(
@@ -67,17 +66,17 @@ public static class NoticeDeadlineCalculator
         var contradictions = new List<string>();
         if (contract.TermStart is { } start && contract.TermEnd is { } end && end < start)
         {
-            contradictions.Add($"Laufzeitende {Format(end)} liegt vor dem Laufzeitbeginn {Format(start)}.");
+            contradictions.Add(DomainTexts.Format("Notice.Contradiction.EndBeforeStart", Format(end), Format(start)));
         }
 
         if (contract.IsOpenEnded && contract.TermEnd.HasValue)
         {
-            contradictions.Add("Der Vertrag ist als unbefristet markiert, hat aber ein Laufzeitende.");
+            contradictions.Add(DomainTexts.Get("Notice.Contradiction.OpenEndedWithEnd"));
         }
 
         if (contract.IsOpenEnded && contract.NoticeReference == NoticeReference.EndOfTerm)
         {
-            contradictions.Add("Ein unbefristeter Vertrag hat kein Laufzeitende; als Bezug ein festes Datum erfassen.");
+            contradictions.Add(DomainTexts.Get("Notice.Contradiction.OpenEndedEndOfTerm"));
         }
 
         if (contradictions.Count > 0)
@@ -88,29 +87,29 @@ public static class NoticeDeadlineCalculator
         var missing = new List<string>();
         if (contract.NoticePeriod is null)
         {
-            missing.Add("Kündigungsfrist");
+            missing.Add(DomainTexts.Get("Notice.Field.NoticePeriod"));
         }
 
         DateOnly? referenceDate = null;
-        string? referenceLabel = null;
+        var referenceStepKey = string.Empty;
         switch (contract.NoticeReference)
         {
             case null:
-                missing.Add("Bezug der Kündigungsfrist");
+                missing.Add(DomainTexts.Get("Notice.Field.Reference"));
                 break;
             case NoticeReference.EndOfTerm when contract.TermEnd is null:
-                missing.Add("Laufzeitende");
+                missing.Add(DomainTexts.Get("Notice.Field.TermEnd"));
                 break;
             case NoticeReference.EndOfTerm:
                 referenceDate = contract.TermEnd;
-                referenceLabel = "Laufzeitende";
+                referenceStepKey = "Notice.Step.TermEnd";
                 break;
             case NoticeReference.SpecificDate when contract.NoticeReferenceDate is null:
-                missing.Add("Bezugsdatum");
+                missing.Add(DomainTexts.Get("Notice.Field.ReferenceDate"));
                 break;
             case NoticeReference.SpecificDate:
                 referenceDate = contract.NoticeReferenceDate;
-                referenceLabel = "Bezugsdatum";
+                referenceStepKey = "Notice.Step.ReferenceDate";
                 break;
         }
 
@@ -121,7 +120,7 @@ public static class NoticeDeadlineCalculator
                 null,
                 null,
                 [],
-                ["Es fehlen Angaben; deshalb wird bewusst kein Termin berechnet."],
+                [DomainTexts.Get("Notice.Incomplete")],
                 missing);
         }
 
@@ -131,15 +130,15 @@ public static class NoticeDeadlineCalculator
 
         var steps = new List<string>
         {
-            $"{referenceLabel}: {Format(referenceDate.Value)}",
-            $"Kündigungsfrist: {period}",
-            $"Die Frist umfasst {Format(periodStart)} bis {Format(referenceDate.Value)}.",
-            $"Die Kündigung muss spätestens am {Format(deadline)} zugehen.",
+            DomainTexts.Format(referenceStepKey, Format(referenceDate.Value)),
+            DomainTexts.Format("Notice.Step.Period", period),
+            DomainTexts.Format("Notice.Step.Covers", Format(periodStart), Format(referenceDate.Value)),
+            DomainTexts.Format("Notice.Step.Deadline", Format(deadline)),
         };
 
         var hints = new List<string>(WeekendHints(deadline))
         {
-            "Feiertage werden nicht geprüft. Die Berechnung ersetzt keine rechtliche Prüfung des Vertragstexts.",
+            DomainTexts.Get("Notice.Hint.Holidays"),
         };
 
         return new NoticeDeadlineResult(NoticeDeadlineKind.Calculated, deadline, deadline, steps, hints, []);
@@ -149,20 +148,19 @@ public static class NoticeDeadlineCalculator
     {
         if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
         {
-            yield return $"Der Termin fällt auf einen {date.ToString("dddd", DisplayCulture)}. Er wird nicht automatisch verschoben.";
+            yield return DomainTexts.Format("Notice.Hint.Weekend", date.ToString("dddd", TextCulture.Current));
         }
     }
 
-    internal static string Format(DateOnly date) =>
-        date.ToString("ddd, dd.MM.yyyy", DisplayCulture);
+    internal static string Format(DateOnly date) => TextCulture.FormatDate(date);
 
     private static string StatusLabel(ContractStatus status) => status switch
     {
-        ContractStatus.Draft => "Entwurf",
-        ContractStatus.Active => "Aktiv",
-        ContractStatus.Terminated => "Gekündigt",
-        ContractStatus.Expired => "Ausgelaufen",
-        ContractStatus.Archived => "Archiviert",
+        ContractStatus.Draft => DomainTexts.Get("Status.Draft"),
+        ContractStatus.Active => DomainTexts.Get("Status.Active"),
+        ContractStatus.Terminated => DomainTexts.Get("Status.Terminated"),
+        ContractStatus.Expired => DomainTexts.Get("Status.Expired"),
+        ContractStatus.Archived => DomainTexts.Get("Status.Archived"),
         _ => status.ToString(),
     };
 }

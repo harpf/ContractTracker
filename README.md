@@ -8,8 +8,6 @@ at a glance what is coming up. It was built for LevITec by Zauner and is free so
 
 > **Early version (0.5).** The app is usable, but some safety features are still
 > missing. Please read [Before you start](#before-you-start) first.
->
-> The app itself is currently in **German**.
 
 ---
 
@@ -32,6 +30,9 @@ at a glance what is coming up. It was built for LevITec by Zauner and is free so
   contracts.
 - **Calendar export:** export deadlines as an `.ics` file for Outlook or Apple Calendar.
 - **Change history:** every change to dates, notice periods or status is recorded.
+- **English or German:** the app starts in German if Windows is set to German and in
+  English otherwise. You can switch at any time under *Settings → Language · Sprache*;
+  the change applies immediately, even while a contract is open.
 - **Swiss or German number format:** `CHF 1'234.50` or `1.234,50 CHF`, chosen per
   computer.
 
@@ -51,10 +52,13 @@ been tested yet.
 A portable version (`LevITec.ContractTracker-win-Portable.zip`) is also available in
 each release if you prefer not to install the app.
 
+How releases are built and signed is described in the
+[code signing policy](CODE_SIGNING_POLICY.md).
+
 ### Updates
 
 When the app starts, it checks whether a new version is available. If there is one,
-you will see **"Update verfügbar"** in the sidebar and under *Einstellungen*. Updates are
+you will see **"Update available"** in the sidebar and under *Settings*. Updates are
 only installed after you confirm. Save any open changes first.
 
 ### Uninstall
@@ -68,17 +72,17 @@ folder, its attachments and your app settings are not deleted.
 
 ## Getting started
 
-1. **Create a workspace.** On first start the app opens *Einstellungen* (Settings).
-   Choose an empty folder with *Ordner wählen …*, enter a password with at least
-   12 characters and click *Neu erstellen*.
-2. **Add a contract.** Go to *Verträge* → *＋ Neuer Vertrag*. Enter at least the partner
+1. **Create a workspace.** On first start the app opens *Settings*. Choose an empty
+   folder with *Choose folder …*, enter a password with at least 12 characters and
+   click *Create new*.
+2. **Add a contract.** Go to *Contracts* → *＋ New contract*. Enter at least the partner
    and the title. Add the term and notice period to get a calculated deadline.
-3. **Look at the overview.** *Übersicht* shows overdue and upcoming deadlines, the
+3. **Look at the overview.** *Overview* shows overdue and upcoming deadlines, the
    timeline and your recurring costs. Double-click a contract to open it.
-4. **Optional:** create categories under *Einstellungen*, attach files to a contract, or
-   export all deadlines to your calendar with *Alle Termine als ICS exportieren*.
+4. **Optional:** create categories under *Settings*, attach files to a contract, or
+   export all deadlines to your calendar with *Export all deadlines as ICS*.
 
-Next time, open the app, enter your password and click *Öffnen*.
+Next time, open the app, enter your password and click *Open*.
 
 ---
 
@@ -113,11 +117,13 @@ Please keep these points in mind while ContractTracker is at version 0.x:
   |---|---|
   | Contracts, categories, history | `contracttracker.db` in your workspace folder |
   | Attachments (encrypted) | `Anhaenge` subfolder of your workspace folder |
-  | App settings (number format, last workspace) | `%LocalAppData%\ContractTracker` |
+  | App settings (language, number format, last workspace) | `%LocalAppData%\ContractTracker` |
   | The program itself | `%LocalAppData%\LevITec.ContractTracker` |
   | Temporary copies of opened attachments | `%TEMP%\ContractTracker`, removed when you lock or close the app |
 
 - Attachments can be up to 100 MB each.
+
+The full details are in the [privacy policy](PRIVACY.md).
 
 ---
 
@@ -150,6 +156,15 @@ dotnet run --project src/ContractTracker.Desktop/ContractTracker.Desktop.csproj
 - Test data must be clearly fictitious. Never commit real contract data or credentials.
 - The project documentation (requirements, architecture decisions, release process) is
   in `docs/` and written in German.
+
+---
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org) — **not active yet**; current releases are
+unsigned. Team roles, build process and what is signed are described in the
+[code signing policy](CODE_SIGNING_POLICY.md). See also the [privacy policy](PRIVACY.md).
 
 ---
 

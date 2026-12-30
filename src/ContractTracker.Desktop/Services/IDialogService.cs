@@ -21,4 +21,10 @@ public interface IDialogService
 
     /// <summary>Öffnet die Datei mit dem zugeordneten Programm des Betriebssystems.</summary>
     Task<bool> LaunchFileAsync(string path);
+
+    /// <summary>
+    /// Fragt vor einer folgenreichen Aktion nach. Vorausgewählt ist „Abbrechen"; nur ein
+    /// Klick auf <paramref name="confirmText"/> liefert <c>true</c>.
+    /// </summary>
+    Task<bool> ConfirmAsync(string title, string message, string confirmText);
 }

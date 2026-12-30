@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ContractTracker.Application.Tests/ContractTracker.Application.Tests.csproj" />
+    <Project Path="tests/ContractTracker.Desktop.Tests/ContractTracker.Desktop.Tests.csproj" />
     <Project Path="tests/ContractTracker.Domain.Tests/ContractTracker.Domain.Tests.csproj" />
     <Project Path="tests/ContractTracker.Infrastructure.Tests/ContractTracker.Infrastructure.Tests.csproj" />
   </Folder>

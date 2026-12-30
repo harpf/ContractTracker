@@ -28,33 +28,28 @@ public sealed class VelopackUpdateService : IUpdateService
         {
             _pending = await _manager.CheckForUpdatesAsync();
             return _pending is null
-                ? new UpdateCheckResult(UpdateCheckState.UpToDate, $"ContractTracker {AppVersion.Current} ist aktuell.")
-                : new UpdateCheckResult(
-                    UpdateCheckState.Available,
-                    $"Version {_pending.TargetFullRelease.Version} ist verfügbar (installiert: {AppVersion.Current}).",
-                    _pending.TargetFullRelease.Version.ToString());
+                ? new UpdateCheckResult(UpdateCheckState.UpToDate)
+                : new UpdateCheckResult(UpdateCheckState.Available, _pending.TargetFullRelease.Version.ToString());
         }
         catch (NotInstalledException)
         {
-            return new UpdateCheckResult(UpdateCheckState.NotInstalled,
-                "Diese App läuft nicht aus einer Installation (z. B. Start aus der Entwicklungsumgebung). Updates gibt es nur für die installierte Version.");
+            return new UpdateCheckResult(UpdateCheckState.NotInstalled);
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidOperationException
             or TaskCanceledException or UnauthorizedAccessException)
         {
-            return new UpdateCheckResult(UpdateCheckState.Failed,
-                $"Update-Prüfung nicht möglich (keine Verbindung zu GitHub?): {exception.Message}");
+            return new UpdateCheckResult(UpdateCheckState.Failed, ErrorDetail: exception.Message);
         }
     }
 
-    public async Task<string> DownloadAndRestartAsync()
+    public async Task<UpdateCheckResult> DownloadAndRestartAsync()
     {
         if (_pending is null)
         {
             var check = await CheckAsync();
             if (check.State != UpdateCheckState.Available)
             {
-                return check.Message;
+                return check;
             }
         }
 
@@ -62,12 +57,12 @@ public sealed class VelopackUpdateService : IUpdateService
         {
             await _manager.DownloadUpdatesAsync(_pending!);
             _manager.ApplyUpdatesAndRestart(_pending!);
-            return "Update wird installiert …";
+            return new UpdateCheckResult(UpdateCheckState.Installing, _pending!.TargetFullRelease.Version.ToString());
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidOperationException
             or ChecksumFailedException or AcquireLockFailedException or UnauthorizedAccessException)
         {
-            return $"Update fehlgeschlagen: {exception.Message}";
+            return new UpdateCheckResult(UpdateCheckState.InstallFailed, ErrorDetail: exception.Message);
         }
     }
 }

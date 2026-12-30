@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Calendar.Description.Calculated" xml:space="preserve"><value>Last day for the notice to be received, calculated by ContractTracker. Check the calculation and the contract.</value></data>
+  <data name="Calendar.Description.Manual" xml:space="preserve"><value>Manually set last day for the notice to be received. Check the details and reason in ContractTracker.</value></data>
+  <data name="Calendar.Summary" xml:space="preserve"><value>Cancellation deadline: {0}</value></data>
+  <data name="Timeline.WithoutCategory" xml:space="preserve"><value>No category</value></data>
+  <data name="Workspace.Error.Authentication" xml:space="preserve"><value>The workspace could not be unlocked. The password or the file is not valid.</value></data>
+</root>

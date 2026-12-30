@@ -7,7 +7,7 @@ Die vollständige Arbeitsanweisung steht in `CLAUDE.md`. Hier das Nötigste in K
 **ContractTracker** — Vertragsverwaltung und Fristenüberwachung für LevITec by Zauner.
 ADR 0002 legt .NET 10, C#, Avalonia UI und SQLite für Windows 11 und macOS 14+ fest.
 Verträge mit Fristberechnung, Änderungsprotokoll, Kostenpositionen und ICS-Export sind
-umgesetzt und werden im SQLCipher-Arbeitsbereich gespeichert. Abonnemente, Dokumente,
+mit deutscher und englischer Oberfläche umgesetzt und werden im SQLCipher-Arbeitsbereich gespeichert. Abonnemente, Dokumente,
 Sicherungen, Benachrichtigungen und Konfliktschutz fehlen noch.
 
 Schema-Änderungen nur als neue Stufe in
@@ -39,7 +39,8 @@ Warnungen gelten als Fehler (`Directory.Build.props`). Paketversionen stehen zen
 ## Sprache
 
 Deutsch, Schweizer Rechtschreibung — durchgehend `ss` statt `ß`, echte Umlaute.
-Ausnahme: `README.md` ist englisch und für Endanwender geschrieben.
+Ausnahme: `README.md`, `CODE_SIGNING_POLICY.md` und `PRIVACY.md` sind englisch und für
+Endanwender geschrieben.
 In Dateinamen und Bezeichnern ASCII.
 
 ## Einstieg

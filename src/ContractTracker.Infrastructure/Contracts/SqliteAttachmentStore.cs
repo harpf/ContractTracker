@@ -1,3 +1,4 @@
+using ContractTracker.Infrastructure.Localization;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -89,12 +90,12 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
         var source = new FileInfo(sourcePath);
         if (!source.Exists)
         {
-            throw new WorkspaceException($"Die Datei „{source.Name}\" wurde nicht gefunden.");
+            throw new WorkspaceException(InfrastructureTexts.Format("Attachment.Error.SourceNotFound", source.Name));
         }
 
         if (source.Length > IAttachmentStore.MaxFileSizeBytes)
         {
-            throw new WorkspaceException($"Die Datei „{source.Name}\" ist grösser als 100 MB und kann nicht angehängt werden.");
+            throw new WorkspaceException(InfrastructureTexts.Format("Attachment.Error.TooLarge", source.Name));
         }
 
         var content = await File.ReadAllBytesAsync(source.FullName, cancellationToken);
@@ -110,7 +111,7 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
         {
             if (!await ContractExistsAsync(contractId, cancellationToken))
             {
-                throw new WorkspaceException("Bitte den Vertrag zuerst speichern, bevor Dateien angehängt werden.");
+                throw new WorkspaceException(InfrastructureTexts.Get("Attachment.Error.SaveContractFirst"));
             }
 
             var key = await GetOrCreateKeyAsync(cancellationToken);
@@ -174,7 +175,7 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
         return _gate.RunAsync(async () =>
         {
             var attachment = await FindAsync(attachmentId, cancellationToken)
-                ?? throw new WorkspaceException("Der Anhang wurde nicht gefunden.");
+                ?? throw new WorkspaceException(InfrastructureTexts.Get("Attachment.Error.NotFound"));
 
             await using (var transaction = (SqliteTransaction)await _connection.BeginTransactionAsync(cancellationToken))
             {
@@ -212,11 +213,11 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
         return _gate.RunAsync(async () =>
         {
             var attachment = await FindAsync(attachmentId, cancellationToken)
-                ?? throw new WorkspaceException("Der Anhang wurde nicht gefunden.");
+                ?? throw new WorkspaceException(InfrastructureTexts.Get("Attachment.Error.NotFound"));
             var path = StoragePath(attachmentId);
             if (!File.Exists(path))
             {
-                throw new WorkspaceException($"Die Datei „{attachment.FileName}\" fehlt im Arbeitsbereich (Ordner {FolderName}).");
+                throw new WorkspaceException(InfrastructureTexts.Format("Attachment.Error.Missing", attachment.FileName, FolderName));
             }
 
             var key = await GetOrCreateKeyAsync(cancellationToken);
@@ -225,7 +226,7 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
 
             if (!string.Equals(Convert.ToHexString(SHA256.HashData(content)), attachment.Sha256, StringComparison.OrdinalIgnoreCase))
             {
-                throw new WorkspaceException($"Die Datei „{attachment.FileName}\" stimmt nicht mit der gespeicherten Prüfsumme überein.");
+                throw new WorkspaceException(InfrastructureTexts.Format("Attachment.Error.Checksum", attachment.FileName));
             }
 
             return (attachment, content);
@@ -262,7 +263,7 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
         var headerSize = Magic.Length + NonceSize + TagSize;
         if (stored.Length < headerSize || !stored.AsSpan(0, Magic.Length).SequenceEqual(Magic))
         {
-            throw new WorkspaceException($"Die Datei „{fileName}\" hat kein gültiges Anhangsformat.");
+            throw new WorkspaceException(InfrastructureTexts.Format("Attachment.Error.Format", fileName));
         }
 
         var nonce = stored.AsSpan(Magic.Length, NonceSize);
@@ -276,7 +277,7 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
         }
         catch (AuthenticationTagMismatchException exception)
         {
-            throw new WorkspaceException($"Die Datei „{fileName}\" ist beschädigt oder wurde verändert.", exception);
+            throw new WorkspaceException(InfrastructureTexts.Format("Attachment.Error.Damaged", fileName), exception);
         }
 
         return content;

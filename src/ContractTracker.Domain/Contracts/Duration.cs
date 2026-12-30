@@ -1,3 +1,4 @@
+using ContractTracker.Domain.Localization;
 using System.Globalization;
 
 namespace ContractTracker.Domain.Contracts;
@@ -38,12 +39,15 @@ public readonly record struct Duration
     /// </summary>
     public DateOnly StartOfPeriodEndingOn(DateOnly end) => Shift(end.AddDays(1), -Value);
 
-    public override string ToString() => Unit switch
+    public override string ToString() => ToText(TextCulture.Current);
+
+    /// <summary>Darstellung in einer bestimmten Sprache, z. B. „3 Monate" oder „3 months".</summary>
+    public string ToText(CultureInfo culture) => Unit switch
     {
-        TimeUnit.Days => Value == 1 ? "1 Tag" : $"{Value.ToString(CultureInfo.InvariantCulture)} Tage",
-        TimeUnit.Weeks => Value == 1 ? "1 Woche" : $"{Value.ToString(CultureInfo.InvariantCulture)} Wochen",
-        TimeUnit.Months => Value == 1 ? "1 Monat" : $"{Value.ToString(CultureInfo.InvariantCulture)} Monate",
-        TimeUnit.Years => Value == 1 ? "1 Jahr" : $"{Value.ToString(CultureInfo.InvariantCulture)} Jahre",
+        TimeUnit.Days => DomainTexts.FormatIn(culture, Value == 1 ? "Duration.Day" : "Duration.Days", Value),
+        TimeUnit.Weeks => DomainTexts.FormatIn(culture, Value == 1 ? "Duration.Week" : "Duration.Weeks", Value),
+        TimeUnit.Months => DomainTexts.FormatIn(culture, Value == 1 ? "Duration.Month" : "Duration.Months", Value),
+        TimeUnit.Years => DomainTexts.FormatIn(culture, Value == 1 ? "Duration.Year" : "Duration.Years", Value),
         _ => $"{Value.ToString(CultureInfo.InvariantCulture)} {Unit}",
     };
 

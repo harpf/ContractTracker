@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using ContractTracker.Application.Contracts;
 using ContractTracker.Application.Formatting;
 using ContractTracker.Domain.Contracts;
+using ContractTracker.Desktop.Localization;
 using ContractTracker.Domain.Costs;
 
 namespace ContractTracker.Desktop.ViewModels;
@@ -26,17 +27,21 @@ public partial class ContractEditorViewModel : ViewModelBase
 
     // Inhalt beim Laden bzw. letzten Speichern; „ungespeichert" heisst: Inhalt weicht davon ab.
     private string _baseline = string.Empty;
+    private readonly Func<string, string, string, Task<bool>> _confirm;
 
     public ContractEditorViewModel(
         Contract contract,
         bool isNew,
         IReadOnlyList<Category> categories,
         Func<NumberFormatPreference> numberFormat,
-        Func<DateOnly> today)
+        Func<DateOnly> today,
+        Func<string, string, string, Task<bool>> confirm)
     {
         _id = contract.Id;
         _numberFormat = numberFormat;
         _today = today;
+        _confirm = confirm;
+        NewWarrantyDate = ToDateTime(today());
 
         _isLoading = true;
         IsNew = isNew;
@@ -58,9 +63,23 @@ public partial class ContractEditorViewModel : ViewModelBase
         ManualDeadline = ToDateTime(contract.ManualNoticeDeadline);
         ManualReason = contract.ManualNoticeReason ?? string.Empty;
         Notes = contract.Notes ?? string.Empty;
+        WarrantyStart = ToDateTime(contract.WarrantyStart);
+        WarrantyEnd = ToDateTime(contract.WarrantyEnd);
+        PaymentMethod = PaymentMethodOptions.First(option => option.Value == contract.PaymentMethod);
+        PaymentNote = contract.PaymentNote ?? string.Empty;
+        CardBrand = contract.Card?.Brand ?? string.Empty;
+        CardHolder = contract.Card?.Holder ?? string.Empty;
+        CardLastFour = contract.Card?.LastFourDigits ?? string.Empty;
+        CardExpiryMonth = contract.Card?.ExpiryMonth;
+        CardExpiryYear = contract.Card?.ExpiryYear;
         foreach (var item in contract.CostItems)
         {
             AddCostRow(item);
+        }
+
+        foreach (var entry in contract.WarrantyEntries)
+        {
+            AddWarrantyRow(entry);
         }
 
         foreach (var category in categories)
@@ -82,6 +101,8 @@ public partial class ContractEditorViewModel : ViewModelBase
         Recalculate();
     }
 
+    private ChangeLogEntry[] _changeLogEntries = [];
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading), nameof(CanAttach))]
     public partial bool IsNew { get; set; }
@@ -91,14 +112,15 @@ public partial class ContractEditorViewModel : ViewModelBase
 
     public Guid ContractId => _id;
 
-    public string Heading => IsNew ? "Neuer Vertrag" : "Vertrag bearbeiten";
+    public string Heading => IsNew ? DesktopTexts.Get("Editor_HeadingNew") : DesktopTexts.Get("Editor_HeadingEdit");
 
-    public IReadOnlyList<SelectionOption<ContractStatus>> StatusOptions { get; } = Labels.Options<ContractStatus>(Labels.Status);
-    public IReadOnlyList<SelectionOption<TimeUnit>> UnitOptions { get; } = Labels.Options<TimeUnit>(Labels.Unit);
-    public IReadOnlyList<SelectionOption<NoticeReference?>> ReferenceOptions { get; } = Labels.OptionalOptions<NoticeReference>(Labels.Reference);
-    public IReadOnlyList<SelectionOption<RenewalType?>> RenewalOptions { get; } = Labels.OptionalOptions<RenewalType>(Labels.Renewal);
-    public IReadOnlyList<SelectionOption<BillingInterval>> BillingIntervalOptions { get; } = Labels.Options<BillingInterval>(Labels.Interval);
-    public IReadOnlyList<SelectionOption<TaxTreatment>> TaxTreatmentOptions { get; } = Labels.Options<TaxTreatment>(Labels.Tax);
+    // Auswahllisten mit übersetzten Texten werden beim Sprachwechsel neu erzeugt (siehe RefreshLanguage).
+    [ObservableProperty] public partial IReadOnlyList<SelectionOption<ContractStatus>> StatusOptions { get; set; } = Labels.Options<ContractStatus>(Labels.Status);
+    [ObservableProperty] public partial IReadOnlyList<SelectionOption<TimeUnit>> UnitOptions { get; set; } = Labels.Options<TimeUnit>(Labels.Unit);
+    [ObservableProperty] public partial IReadOnlyList<SelectionOption<NoticeReference?>> ReferenceOptions { get; set; } = Labels.OptionalOptions<NoticeReference>(Labels.Reference);
+    [ObservableProperty] public partial IReadOnlyList<SelectionOption<RenewalType?>> RenewalOptions { get; set; } = Labels.OptionalOptions<RenewalType>(Labels.Renewal);
+    [ObservableProperty] public partial IReadOnlyList<SelectionOption<BillingInterval>> BillingIntervalOptions { get; set; } = Labels.Options<BillingInterval>(Labels.Interval);
+    [ObservableProperty] public partial IReadOnlyList<SelectionOption<TaxTreatment>> TaxTreatmentOptions { get; set; } = Labels.Options<TaxTreatment>(Labels.Tax);
 
     [ObservableProperty] public partial bool IsDirty { get; set; }
 
@@ -125,10 +147,36 @@ public partial class ContractEditorViewModel : ViewModelBase
     [ObservableProperty] public partial string ManualReason { get; set; } = string.Empty;
     [ObservableProperty] public partial string Notes { get; set; } = string.Empty;
 
+    // Garantie
+    [ObservableProperty] public partial DateTime? WarrantyStart { get; set; }
+    [ObservableProperty] public partial DateTime? WarrantyEnd { get; set; }
+    [ObservableProperty] public partial DateTime? NewWarrantyDate { get; set; }
+    [ObservableProperty] public partial string NewWarrantyText { get; set; } = string.Empty;
+    [ObservableProperty] public partial string WarrantyMessage { get; set; } = string.Empty;
+    public ObservableCollection<WarrantyEntryRowViewModel> WarrantyEntries { get; } = [];
+
+    // Zahlung
+    [ObservableProperty]
+    public partial IReadOnlyList<SelectionOption<PaymentMethod?>> PaymentMethodOptions { get; set; } =
+        Labels.OptionalOptions<PaymentMethod>(Labels.Payment);
+
+    [ObservableProperty] public partial SelectionOption<PaymentMethod?> PaymentMethod { get; set; } = null!;
+    [ObservableProperty] public partial string PaymentNote { get; set; } = string.Empty;
+    [ObservableProperty] public partial string CardBrand { get; set; } = string.Empty;
+    [ObservableProperty] public partial string CardHolder { get; set; } = string.Empty;
+    [ObservableProperty] public partial string CardLastFour { get; set; } = string.Empty;
+    [ObservableProperty] public partial decimal? CardExpiryMonth { get; set; }
+    [ObservableProperty] public partial decimal? CardExpiryYear { get; set; }
+
+    /// <summary>Kartenfelder bei Kartenzahlung oder wenn bereits Kartenangaben vorhanden sind.</summary>
+    public bool IsCardVisible =>
+        PaymentMethod?.Value is Domain.Contracts.PaymentMethod.CreditCard or Domain.Contracts.PaymentMethod.DebitCard
+        || !string.IsNullOrWhiteSpace(CardBrand) || !string.IsNullOrWhiteSpace(CardLastFour);
+
     // Neue Kostenposition
     [ObservableProperty] public partial string NewCostDescription { get; set; } = string.Empty;
     [ObservableProperty] public partial string NewCostAmount { get; set; } = string.Empty;
-    public IReadOnlyList<SelectionOption<string>> CurrencyOptions { get; } = CurrencyCatalog.Options;
+    [ObservableProperty] public partial IReadOnlyList<SelectionOption<string>> CurrencyOptions { get; set; } = CurrencyCatalog.Options;
 
     [ObservableProperty] public partial SelectionOption<string> NewCostCurrency { get; set; } = CurrencyCatalog.Find("CHF");
     [ObservableProperty] public partial SelectionOption<BillingInterval> NewCostInterval { get; set; } =
@@ -167,9 +215,9 @@ public partial class ContractEditorViewModel : ViewModelBase
     public (Contract? Contract, IReadOnlyList<string> Errors) Build()
     {
         var errors = new List<string>();
-        var noticePeriod = ToDuration(NoticeValue, NoticeUnit.Value, "Kündigungsfrist", errors);
+        var noticePeriod = ToDuration(NoticeValue, NoticeUnit.Value, DesktopTexts.Get("Editor_FieldNoticePeriod"), errors);
         var renewalPeriod = IsRenewalPeriodVisible
-            ? ToDuration(RenewalValue, RenewalUnit.Value, "Verlängerungsdauer", errors)
+            ? ToDuration(RenewalValue, RenewalUnit.Value, DesktopTexts.Get("Editor_FieldRenewalPeriod"), errors)
             : null;
 
         var contract = new Contract
@@ -191,6 +239,12 @@ public partial class ContractEditorViewModel : ViewModelBase
             ManualNoticeDeadline = ToDateOnly(ManualDeadline),
             ManualNoticeReason = ManualDeadline.HasValue ? Optional(ManualReason) : null,
             Notes = Optional(Notes),
+            WarrantyStart = ToDateOnly(WarrantyStart),
+            WarrantyEnd = ToDateOnly(WarrantyEnd),
+            WarrantyEntries = WarrantyEntries.Select(row => row.ToEntry()).ToArray(),
+            PaymentMethod = PaymentMethod.Value,
+            PaymentNote = Optional(PaymentNote),
+            Card = BuildCard(errors),
             CostItems = CostRows.Select(row => row.Item).ToArray(),
             CategoryIds = CategoryBadges
                 .Where(badge => badge.IsSelected)
@@ -236,6 +290,12 @@ public partial class ContractEditorViewModel : ViewModelBase
         parts.AddRange(CostRows.Select(row =>
             $"{row.Item.Description}|{row.Item.Amount.ToString(CultureInfo.InvariantCulture)}|{row.Item.CurrencyCode}|{row.Item.TaxTreatment}|{row.Item.BillingInterval}"));
         parts.AddRange(CategoryBadges.Where(badge => badge.IsSelected).Select(badge => badge.Category!.Id.ToString("N")));
+        parts.AddRange([
+            D(WarrantyStart), D(WarrantyEnd), PaymentMethod.Value?.ToString() ?? "-", T(PaymentNote),
+            T(CardBrand), T(CardHolder), T(CardLastFour), N(CardExpiryMonth), N(CardExpiryYear),
+        ]);
+        parts.AddRange(WarrantyEntries.Select(row =>
+            $"{D(row.Date)}|{row.Description}|{row.IsResolved}"));
 
         return string.Join('\u001F', parts);
     }
@@ -253,24 +313,95 @@ public partial class ContractEditorViewModel : ViewModelBase
 
     public void SetChangeLog(IEnumerable<ChangeLogEntry> entries)
     {
+        _changeLogEntries = entries.Reverse().ToArray();
         ChangeLog.Clear();
-        foreach (var entry in entries.Reverse())
+        foreach (var entry in _changeLogEntries)
         {
-            var time = entry.TimestampUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("de-CH"));
-            var text = entry.Field switch
+            ChangeLog.Add(ChangeLogText.Describe(entry));
+        }
+    }
+
+    /// <summary>
+    /// Baut nach einem Sprachwechsel Auswahllisten und berechnete Texte neu auf. Die
+    /// Eingaben und der Zustand „ungespeichert" bleiben unverändert.
+    /// </summary>
+    public void RefreshLanguage()
+    {
+        _isLoading = true;
+        try
+        {
+            var status = Status?.Value;
+            var noticeUnit = NoticeUnit?.Value;
+            var reference = NoticeReference?.Value;
+            var renewal = RenewalType?.Value;
+            var renewalUnit = RenewalUnit?.Value;
+            var payment = PaymentMethod?.Value;
+            var currency = NewCostCurrency?.Value ?? "CHF";
+            var interval = NewCostInterval?.Value ?? BillingInterval.Yearly;
+            var tax = NewCostTax?.Value ?? TaxTreatment.Unspecified;
+
+            StatusOptions = Labels.Options<ContractStatus>(Labels.Status);
+            UnitOptions = Labels.Options<TimeUnit>(Labels.Unit);
+            ReferenceOptions = Labels.OptionalOptions<NoticeReference>(Labels.Reference);
+            RenewalOptions = Labels.OptionalOptions<RenewalType>(Labels.Renewal);
+            BillingIntervalOptions = Labels.Options<BillingInterval>(Labels.Interval);
+            TaxTreatmentOptions = Labels.Options<TaxTreatment>(Labels.Tax);
+            PaymentMethodOptions = Labels.OptionalOptions<PaymentMethod>(Labels.Payment);
+            CurrencyOptions = CurrencyCatalog.Options;
+
+            Status = StatusOptions.First(option => option.Value == status);
+            NoticeUnit = UnitOptions.First(option => option.Value == (noticeUnit ?? TimeUnit.Months));
+            NoticeReference = ReferenceOptions.First(option => option.Value == reference);
+            RenewalType = RenewalOptions.First(option => option.Value == renewal);
+            RenewalUnit = UnitOptions.First(option => option.Value == (renewalUnit ?? TimeUnit.Years));
+            PaymentMethod = PaymentMethodOptions.First(option => option.Value == payment);
+            NewCostCurrency = CurrencyCatalog.Find(currency);
+            NewCostInterval = BillingIntervalOptions.First(option => option.Value == interval);
+            NewCostTax = TaxTreatmentOptions.First(option => option.Value == tax);
+
+            // CalendarDatePicker formatiert seinen Text nur bei einer Wertänderung neu.
+            static void Reformat(Func<DateTime?> get, Action<DateTime?> set)
             {
-                null => $"{time} · {entry.Action}",
-                "Datei" => $"{time} · {entry.Action}: {entry.NewValue ?? entry.OldValue}",
-                _ => $"{time} · {entry.Field}: {DisplayLogValue(entry.OldValue)} → {DisplayLogValue(entry.NewValue)}",
-            };
-            text += $" · {entry.ComputerName}";
-            if (!string.IsNullOrWhiteSpace(entry.Reason))
-            {
-                text += $" · Begründung: {entry.Reason}";
+                if (get() is { } value)
+                {
+                    set(null);
+                    set(value);
+                }
             }
 
-            ChangeLog.Add(text);
+            Reformat(() => TermStart, value => TermStart = value);
+            Reformat(() => TermEnd, value => TermEnd = value);
+            Reformat(() => NoticeReferenceDate, value => NoticeReferenceDate = value);
+            Reformat(() => ManualDeadline, value => ManualDeadline = value);
+            Reformat(() => WarrantyStart, value => WarrantyStart = value);
+            Reformat(() => WarrantyEnd, value => WarrantyEnd = value);
+            Reformat(() => NewWarrantyDate, value => NewWarrantyDate = value);
         }
+        finally
+        {
+            _isLoading = false;
+        }
+
+        foreach (var row in CostRows)
+        {
+            row.RefreshLanguage();
+        }
+
+        foreach (var row in WarrantyEntries)
+        {
+            row.RefreshLanguage();
+        }
+
+        foreach (var row in Attachments)
+        {
+            row.RefreshLanguage();
+        }
+
+        CostMessage = string.Empty;
+        WarrantyMessage = string.Empty;
+        OnPropertyChanged(nameof(Heading));
+        SetChangeLog(_changeLogEntries.Reverse());
+        Recalculate();
     }
 
     /// <summary>Für den Einzelexport: aktueller Stand der Eingaben, auch ungespeichert.</summary>
@@ -288,7 +419,9 @@ public partial class ContractEditorViewModel : ViewModelBase
             or nameof(HasAttachments) or nameof(DeadlineHeadline) or nameof(RenewalText)
             or nameof(CanApplyRenewal) or nameof(CostMessage) or nameof(IsReferenceDateVisible)
             or nameof(IsRenewalPeriodVisible) or nameof(AmountPlaceholder)
-            || e.PropertyName?.StartsWith("NewCost", StringComparison.Ordinal) == true)
+            || e.PropertyName is nameof(WarrantyMessage) or nameof(IsCardVisible)
+            || e.PropertyName?.StartsWith("NewCost", StringComparison.Ordinal) == true
+            || e.PropertyName?.StartsWith("NewWarranty", StringComparison.Ordinal) == true)
         {
             return;
         }
@@ -303,6 +436,11 @@ public partial class ContractEditorViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsRenewalPeriodVisible));
         }
 
+        if (e.PropertyName is nameof(PaymentMethod) or nameof(CardBrand) or nameof(CardLastFour))
+        {
+            OnPropertyChanged(nameof(IsCardVisible));
+        }
+
         UpdateDirty();
         Recalculate();
     }
@@ -312,13 +450,13 @@ public partial class ContractEditorViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(NewCostDescription))
         {
-            CostMessage = "Bitte eine Bezeichnung eingeben.";
+            CostMessage = DesktopTexts.Get("Editor_CostNeedsDescription");
             return;
         }
 
         if (!NumberFormatService.TryParseDecimal(NewCostAmount, _numberFormat(), out var amount) || amount < 0)
         {
-            CostMessage = "Der Betrag passt nicht zum gewählten Zahlenformat.";
+            CostMessage = DesktopTexts.Get("Editor_CostAmountInvalid");
             return;
         }
 
@@ -337,10 +475,19 @@ public partial class ContractEditorViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ApplyRenewal()
+    private async Task ApplyRenewalAsync()
     {
         var (contract, _) = Build();
         if (contract is null || RenewalCalculator.Propose(contract) is not { } proposal)
+        {
+            return;
+        }
+
+        var confirmed = await _confirm(
+            DesktopTexts.Get("Confirm_RenewalTitle"),
+            DesktopTexts.Format("Confirm_RenewalMessage", Labels.Date(proposal.NextTermStart), Labels.Date(proposal.NextTermEnd)),
+            DesktopTexts.Get("Confirm_RenewalAction"));
+        if (!confirmed)
         {
             return;
         }
@@ -362,12 +509,87 @@ public partial class ContractEditorViewModel : ViewModelBase
     private void AddCostRow(CostItem item)
     {
         EditorCostRow? row = null;
-        row = new EditorCostRow(item, _numberFormat(), () =>
+        row = new EditorCostRow(item, _numberFormat(), async () =>
         {
-            CostRows.Remove(row!);
-            UpdateDirty();
+            if (await _confirm(DesktopTexts.Get("Confirm_RemoveCostTitle"), DesktopTexts.Format("Confirm_RemoveCostMessage", row!.Description), DesktopTexts.Get("Confirm_RemoveAction")))
+            {
+                CostRows.Remove(row);
+                UpdateDirty();
+            }
         });
         CostRows.Add(row);
+    }
+
+    [RelayCommand]
+    private void AddWarrantyEntry()
+    {
+        if (NewWarrantyDate is null)
+        {
+            WarrantyMessage = DesktopTexts.Get("Editor_WarrantyNeedsDate");
+            return;
+        }
+
+        try
+        {
+            AddWarrantyRow(WarrantyEntry.Create(DateOnly.FromDateTime(NewWarrantyDate.Value), NewWarrantyText));
+            NewWarrantyText = string.Empty;
+            WarrantyMessage = string.Empty;
+            UpdateDirty();
+        }
+        catch (ArgumentException exception)
+        {
+            WarrantyMessage = exception.Message;
+        }
+    }
+
+    private void AddWarrantyRow(WarrantyEntry entry)
+    {
+        WarrantyEntryRowViewModel? row = null;
+        row = new WarrantyEntryRowViewModel(entry, async () =>
+        {
+            if (await _confirm(DesktopTexts.Get("Confirm_RemoveWarrantyTitle"), DesktopTexts.Format("Confirm_RemoveWarrantyMessage", row!.Description), DesktopTexts.Get("Confirm_RemoveAction")))
+            {
+                WarrantyEntries.Remove(row);
+                UpdateDirty();
+            }
+        });
+        row.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(WarrantyEntryRowViewModel.IsResolved) && !_isLoading)
+            {
+                UpdateDirty();
+            }
+        };
+        WarrantyEntries.Add(row);
+    }
+
+    private PaymentCard? BuildCard(List<string> errors)
+    {
+        if (!IsCardVisible)
+        {
+            return null;
+        }
+
+        var month = ToWholeNumber(CardExpiryMonth, DesktopTexts.Get("Editor_FieldCardMonth"), errors);
+        var year = ToWholeNumber(CardExpiryYear, DesktopTexts.Get("Editor_FieldCardYear"), errors);
+        var card = new PaymentCard(Optional(CardBrand), Optional(CardHolder), Optional(CardLastFour), month, year);
+        return card.IsEmpty ? null : card;
+    }
+
+    private static int? ToWholeNumber(decimal? value, string label, List<string> errors)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (value != decimal.Truncate(value.Value))
+        {
+            errors.Add(DesktopTexts.Format("Editor_WholeNumber", label));
+            return null;
+        }
+
+        return (int)value.Value;
     }
 
     private void Recalculate()
@@ -385,11 +607,11 @@ public partial class ContractEditorViewModel : ViewModelBase
             TermStart = ToDateOnly(TermStart),
             TermEnd = ToDateOnly(TermEnd),
             IsOpenEnded = IsOpenEnded,
-            NoticePeriod = ToDuration(NoticeValue, NoticeUnit.Value, "Kündigungsfrist", errors),
+            NoticePeriod = ToDuration(NoticeValue, NoticeUnit.Value, DesktopTexts.Get("Editor_FieldNoticePeriod"), errors),
             NoticeReference = NoticeReference.Value,
             NoticeReferenceDate = IsReferenceDateVisible ? ToDateOnly(NoticeReferenceDate) : null,
             RenewalType = RenewalType.Value,
-            RenewalPeriod = IsRenewalPeriodVisible ? ToDuration(RenewalValue, RenewalUnit.Value, "Verlängerungsdauer", errors) : null,
+            RenewalPeriod = IsRenewalPeriodVisible ? ToDuration(RenewalValue, RenewalUnit.Value, DesktopTexts.Get("Editor_FieldRenewalPeriod"), errors) : null,
             ManualNoticeDeadline = ToDateOnly(ManualDeadline),
             ManualNoticeReason = Optional(ManualReason),
         };
@@ -409,15 +631,15 @@ public partial class ContractEditorViewModel : ViewModelBase
 
         if (ManualDeadline.HasValue && string.IsNullOrWhiteSpace(ManualReason))
         {
-            DeadlineHints.Add("Für den manuellen Termin fehlt noch die Begründung; ohne sie lässt sich nicht speichern.");
+            DeadlineHints.Add(DesktopTexts.Get("Editor_ManualReasonMissing"));
         }
 
         var proposal = RenewalCalculator.Propose(draft);
         CanApplyRenewal = proposal is not null;
         RenewalText = proposal is not null
-            ? $"Nächste Laufzeit wäre {Labels.Date(proposal.NextTermStart)} bis {Labels.Date(proposal.NextTermEnd)}. Wird erst nach Bestätigung übernommen."
+            ? DesktopTexts.Format("Editor_RenewalProposal", Labels.Date(proposal.NextTermStart), Labels.Date(proposal.NextTermEnd))
             : RenewalType.Value == Domain.Contracts.RenewalType.Automatic
-                ? "Für einen Vorschlag fehlen Laufzeitende oder Verlängerungsdauer."
+                ? DesktopTexts.Get("Editor_RenewalMissing")
                 : string.Empty;
     }
 
@@ -430,51 +652,11 @@ public partial class ContractEditorViewModel : ViewModelBase
 
         if (value <= 0 || value != decimal.Truncate(value.Value) || value > 1000)
         {
-            errors.Add($"{label}: bitte eine ganze Zahl zwischen 1 und 1000 eingeben.");
+            errors.Add(DesktopTexts.Format("Editor_WholeNumberRange", label));
             return null;
         }
 
         return new Duration((int)value.Value, unit);
-    }
-
-    /// <summary>
-    /// Das Protokoll speichert stabile Werte (ISO-Datum, Enum-Namen); angezeigt werden sie
-    /// in deutscher Form.
-    /// </summary>
-    private static string DisplayLogValue(string? value)
-    {
-        if (value is null)
-        {
-            return "leer";
-        }
-
-        if (DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return Labels.Date(date);
-        }
-
-        // Enum.TryParse akzeptiert auch Zahlen; Protokollwerte sind aber immer Namen.
-        if (value.Length == 0 || !char.IsLetter(value[0]))
-        {
-            return value;
-        }
-
-        if (Enum.TryParse<ContractStatus>(value, out var status) && Enum.IsDefined(status))
-        {
-            return Labels.Status(status);
-        }
-
-        if (Enum.TryParse<Domain.Contracts.NoticeReference>(value, out var reference) && Enum.IsDefined(reference))
-        {
-            return Labels.Reference(reference);
-        }
-
-        if (Enum.TryParse<Domain.Contracts.RenewalType>(value, out var renewal) && Enum.IsDefined(renewal))
-        {
-            return Labels.Renewal(renewal);
-        }
-
-        return value;
     }
 
     private static string? Optional(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -486,20 +668,22 @@ public partial class ContractEditorViewModel : ViewModelBase
 
 public sealed partial class EditorCostRow : ObservableObject
 {
-    public EditorCostRow(CostItem item, NumberFormatPreference format, Action remove)
+    public EditorCostRow(CostItem item, NumberFormatPreference format, Func<Task> remove)
     {
         Item = item;
-        RemoveCommand = new RelayCommand(remove);
+        RemoveCommand = new AsyncRelayCommand(remove);
         Refresh(format);
     }
 
     public CostItem Item { get; }
 
-    public IRelayCommand RemoveCommand { get; }
+    public IAsyncRelayCommand RemoveCommand { get; }
 
     public string Description => Item.Description;
 
     public string Details => $"{Labels.Interval(Item.BillingInterval)} · {Labels.Tax(Item.TaxTreatment)}";
+
+    public void RefreshLanguage() => OnPropertyChanged(nameof(Details));
 
     [ObservableProperty] public partial string FormattedAmount { get; set; } = string.Empty;
 
@@ -507,4 +691,33 @@ public sealed partial class EditorCostRow : ObservableObject
     {
         FormattedAmount = NumberFormatService.FormatMoney(Item.Amount, Item.CurrencyCode, format);
     }
+}
+
+/// <summary>Eintrag im Garantieverlauf; „erledigt" lässt sich direkt umschalten.</summary>
+public sealed partial class WarrantyEntryRowViewModel : ObservableObject
+{
+    private readonly Guid _id;
+
+    public WarrantyEntryRowViewModel(WarrantyEntry entry, Func<Task> remove)
+    {
+        _id = entry.Id;
+        Date = entry.Date.ToDateTime(TimeOnly.MinValue);
+        Description = entry.Description;
+        IsResolved = entry.IsResolved;
+        RemoveCommand = new AsyncRelayCommand(remove);
+    }
+
+    public DateTime Date { get; }
+
+    public string Description { get; }
+
+    public string DateText => Labels.Date(DateOnly.FromDateTime(Date));
+
+    public void RefreshLanguage() => OnPropertyChanged(nameof(DateText));
+
+    [ObservableProperty] public partial bool IsResolved { get; set; }
+
+    public IAsyncRelayCommand RemoveCommand { get; }
+
+    public WarrantyEntry ToEntry() => new(_id, DateOnly.FromDateTime(Date), Description, IsResolved);
 }

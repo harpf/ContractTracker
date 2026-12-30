@@ -1,3 +1,5 @@
+using ContractTracker.Application.Localization;
+
 namespace ContractTracker.Application.Workspaces;
 
 /// <summary>
@@ -22,8 +24,7 @@ public class WorkspaceException : Exception
 /// </summary>
 public sealed class WorkspaceAuthenticationException : WorkspaceException
 {
-    private const string DefaultMessage =
-        "Der Arbeitsbereich konnte nicht entsperrt werden. Passwort oder Datei sind ungültig.";
+    private static string DefaultMessage => ApplicationTexts.Get("Workspace.Error.Authentication");
 
     public WorkspaceAuthenticationException()
         : base(DefaultMessage)

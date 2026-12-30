@@ -1,3 +1,4 @@
+using ContractTracker.Application.Localization;
 using ContractTracker.Domain.Contracts;
 
 namespace ContractTracker.Application.Calendar;
@@ -17,10 +18,10 @@ public static class DeadlineCalendarService
             .Select(entry => new CalendarEvent(
                 $"{entry.Contract.Id:N}-kuendigung@contracttracker",
                 entry.Result.Deadline!.Value,
-                $"Kündigungstermin: {entry.Contract.Title}",
+                ApplicationTexts.Format("Calendar.Summary", entry.Contract.Title),
                 entry.Result.Kind == NoticeDeadlineKind.Manual
-                    ? "Manuell gesetzter letzter Zugangstag für die Kündigung. Details und Begründung in ContractTracker prüfen."
-                    : "Letzter Zugangstag für die Kündigung, berechnet von ContractTracker. Rechenweg und Vertragstext prüfen."))
+                    ? ApplicationTexts.Get("Calendar.Description.Manual")
+                    : ApplicationTexts.Get("Calendar.Description.Calculated")))
             .OrderBy(calendarEvent => calendarEvent.Date)
             .ToArray();
     }

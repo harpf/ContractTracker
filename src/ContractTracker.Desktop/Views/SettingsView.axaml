@@ -1,51 +1,52 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ContractTracker.Desktop.ViewModels"
+             xmlns:l="using:ContractTracker.Desktop.Localization"
              x:Class="ContractTracker.Desktop.Views.SettingsView"
              x:DataType="vm:MainViewModel">
     <ScrollViewer>
         <StackPanel Margin="40,32" Spacing="24" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Classes="h1" Text="Einstellungen" />
+            <TextBlock Classes="h1" Text="{l:T Nav_Settings}" />
 
             <Border Classes="card">
                 <StackPanel Spacing="14">
-                    <TextBlock Classes="h2" Text="Verschlüsselter Arbeitsbereich" />
-                    <TextBlock Classes="muted" Text="Der Ordner kann lokal, in OneDrive/Dropbox oder auf einer eingebundenen SMB-Freigabe liegen. Wichtig: Den Arbeitsbereich nie gleichzeitig auf zwei Computern öffnen – der Schutz dagegen ist noch nicht umgesetzt." />
+                    <TextBlock Classes="h2" Text="{l:T Settings_WorkspaceTitle}" />
+                    <TextBlock Classes="muted" Text="{l:T Settings_WorkspaceHint}" />
 
                     <StackPanel>
-                        <TextBlock Classes="label" Text="Ordner" />
+                        <TextBlock Classes="label" Text="{l:T Settings_Folder}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <TextBox PlaceholderText="Pfad zum Arbeitsbereichsordner" Text="{Binding WorkspacePath}" IsEnabled="{Binding IsLocked}" />
-                            <Button Grid.Column="1" Content="Ordner wählen …" Command="{Binding PickWorkspaceFolderCommand}" IsEnabled="{Binding IsLocked}" />
+                            <TextBox PlaceholderText="{l:T Settings_FolderPlaceholder}" Text="{Binding WorkspacePath}" IsEnabled="{Binding IsLocked}" />
+                            <Button Grid.Column="1" Content="{l:T Settings_ChooseFolder}" Command="{Binding PickWorkspaceFolderCommand}" IsEnabled="{Binding IsLocked}" />
                         </Grid>
                     </StackPanel>
 
                     <StackPanel IsVisible="{Binding IsLocked}">
-                        <TextBlock Classes="label" Text="Passwort" />
-                        <TextBlock Classes="muted" Text="Beim Erstellen mindestens 12 Zeichen. Das Passwort wird nicht gespeichert; ohne Passwort sind die Daten nicht wiederherstellbar." Margin="0,0,0,6" />
-                        <TextBox PasswordChar="●" PlaceholderText="Arbeitsbereich-Passwort" Text="{Binding WorkspacePassword}"
+                        <TextBlock Classes="label" Text="{l:T Settings_Password}" />
+                        <TextBlock Classes="muted" Text="{l:T Settings_PasswordHint}" Margin="0,0,0,6" />
+                        <TextBox PasswordChar="●" PlaceholderText="{l:T Settings_PasswordPlaceholder}" Text="{Binding WorkspacePassword}"
                                  RevealPassword="{Binding IsPasswordRevealed}" />
-                        <CheckBox Content="Passwort anzeigen" IsChecked="{Binding IsPasswordRevealed}" Margin="0,6,0,0" />
+                        <CheckBox Content="{l:T Settings_ShowPassword}" IsChecked="{Binding IsPasswordRevealed}" Margin="0,6,0,0" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsLocked}">
-                        <Button Content="Öffnen" Command="{Binding OpenWorkspaceCommand}" Padding="18,10" Classes="accent" />
-                        <Button Content="Neu erstellen" Command="{Binding CreateWorkspaceCommand}" Padding="18,10" />
+                        <Button Content="{l:T Common_Open}" Command="{Binding OpenWorkspaceCommand}" Padding="18,10" Classes="accent" />
+                        <Button Content="{l:T Settings_Create}" Command="{Binding CreateWorkspaceCommand}" Padding="18,10" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsUnlocked}">
                         <TextBlock Text="{Binding WorkspaceState}" VerticalAlignment="Center" />
-                        <Button Content="Sperren" Command="{Binding LockWorkspaceCommand}" Padding="16,8" />
+                        <Button Content="{l:T Common_Lock}" Command="{Binding LockWorkspaceCommand}" Padding="16,8" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border Classes="card" IsVisible="{Binding IsUnlocked}">
                 <StackPanel Spacing="12">
-                    <TextBlock Classes="h2" Text="Kategorien" />
-                    <TextBlock Classes="muted" Text="Kategorien werden hier einmal angelegt und in der Vertragsmaske per Klick zugeordnet. Ein Vertrag kann mehrere Kategorien haben." />
+                    <TextBlock Classes="h2" Text="{l:T Common_Categories}" />
+                    <TextBlock Classes="muted" Text="{l:T Settings_CategoriesHint}" />
 
-                    <TextBlock Classes="muted" Text="Noch keine Kategorien angelegt." IsVisible="{Binding !CategoryList.Count}" />
+                    <TextBlock Classes="muted" Text="{l:T Settings_NoCategories}" IsVisible="{Binding !CategoryList.Count}" />
                     <ItemsControl ItemsSource="{Binding CategoryList}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -54,14 +55,7 @@
                                         <TextBlock Text="{Binding Name}" Foreground="{Binding Foreground}" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                        <Button Content="Löschen" Command="{Binding AskDeleteCommand}" Padding="10,4"
-                                                IsVisible="{Binding !IsConfirmingDelete}" />
-                                        <TextBlock Text="Von allen Verträgen entfernen?" VerticalAlignment="Center" Foreground="#9B3A2E"
-                                                   IsVisible="{Binding IsConfirmingDelete}" />
-                                        <Button Content="Ja, löschen" Command="{Binding DeleteCommand}" Padding="10,4"
-                                                IsVisible="{Binding IsConfirmingDelete}" />
-                                        <Button Content="Abbrechen" Command="{Binding CancelDeleteCommand}" Padding="10,4"
-                                                IsVisible="{Binding IsConfirmingDelete}" />
+                                        <Button Content="{l:T Common_DeleteEllipsis}" Command="{Binding DeleteCommand}" Padding="10,4" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -69,7 +63,7 @@
                     </ItemsControl>
 
                     <Grid ColumnDefinitions="*,170,Auto" ColumnSpacing="10">
-                        <TextBox PlaceholderText="Name der neuen Kategorie" Text="{Binding NewCategoryName}" MaxLength="40" />
+                        <TextBox PlaceholderText="{l:T Settings_CategoryNamePlaceholder}" Text="{Binding NewCategoryName}" MaxLength="40" />
                         <ComboBox Grid.Column="1" ItemsSource="{Binding ColorOptions}" SelectedItem="{Binding NewCategoryColor}" HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ColorOption">
@@ -80,21 +74,21 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Grid.Column="2" Content="Anlegen" Command="{Binding AddCategoryCommand}" Padding="16,8" />
+                        <Button Grid.Column="2" Content="{l:T Settings_CreateCategory}" Command="{Binding AddCategoryCommand}" Padding="16,8" />
                     </Grid>
                 </StackPanel>
             </Border>
 
             <Border Classes="card">
                 <StackPanel Spacing="12">
-                    <TextBlock Classes="h2" Text="Version und Updates" />
+                    <TextBlock Classes="h2" Text="{l:T Settings_UpdatesTitle}" />
                     <TextBlock Text="{Binding AppVersionText}" FontWeight="SemiBold" />
-                    <TextBlock Classes="muted" Text="Updates kommen aus den öffentlichen GitHub Releases. Die App prüft beim Start und installiert nur nach Bestätigung. Deinstallieren über Windows-Einstellungen → Apps; Arbeitsbereich, Anhänge und Einstellungen bleiben dabei erhalten." />
+                    <TextBlock Classes="muted" Text="{l:T Settings_UpdatesHint}" />
                     <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Jetzt nach Updates suchen" Command="{Binding CheckForUpdatesNowCommand}" Padding="14,8"
+                        <Button Content="{l:T Settings_CheckUpdates}" Command="{Binding CheckForUpdatesNowCommand}" Padding="14,8"
                                 IsEnabled="{Binding !IsCheckingForUpdates}" />
-                        <Button Content="Update installieren und neu starten" Command="{Binding InstallUpdateCommand}" Padding="14,8"
+                        <Button Content="{l:T Settings_InstallUpdate}" Command="{Binding InstallUpdateCommand}" Padding="14,8"
                                 Classes="accent" IsVisible="{Binding IsUpdateAvailable}" />
                         <ProgressBar IsIndeterminate="True" Width="60" IsVisible="{Binding IsCheckingForUpdates}" />
                     </StackPanel>
@@ -103,8 +97,16 @@
 
             <Border Classes="card">
                 <StackPanel Spacing="12">
-                    <TextBlock Classes="h2" Text="Zahlenformat" />
-                    <TextBlock Classes="muted" Text="Gilt nur auf diesem Computer und ändert nur Anzeige und Eingabe, keine gespeicherten Werte." />
+                    <TextBlock Classes="h2" Text="{l:T Settings_Language}" />
+                    <TextBlock Classes="muted" Text="{l:T Settings_LanguageHint}" />
+                    <ComboBox Width="220" ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="h2" Text="{l:T Settings_NumberFormat}" />
+                    <TextBlock Classes="muted" Text="{l:T Settings_NumberFormatHint}" />
                     <StackPanel Orientation="Horizontal" Spacing="16">
                         <ComboBox Width="220" ItemsSource="{Binding NumberFormatOptions}" SelectedItem="{Binding SelectedNumberFormat}" />
                         <TextBlock Text="{Binding NumberFormatPreview}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />

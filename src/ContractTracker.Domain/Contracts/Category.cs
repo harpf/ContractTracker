@@ -1,3 +1,5 @@
+using ContractTracker.Domain.Localization;
+
 namespace ContractTracker.Domain.Contracts;
 
 /// <summary>Farbe eines Badges; nur Darstellung, ohne fachliche Bedeutung.</summary>
@@ -35,12 +37,12 @@ public sealed record Category
         var trimmed = name?.Trim() ?? string.Empty;
         if (trimmed.Length == 0)
         {
-            throw new ArgumentException("Der Name der Kategorie ist erforderlich.", nameof(name));
+            throw new ArgumentException(DomainTexts.Get("Category.Error.NameRequired"), nameof(name));
         }
 
         if (trimmed.Length > MaxNameLength)
         {
-            throw new ArgumentException($"Der Name der Kategorie darf höchstens {MaxNameLength} Zeichen lang sein.", nameof(name));
+            throw new ArgumentException(DomainTexts.Format("Category.Error.NameTooLong", MaxNameLength), nameof(name));
         }
 
         if (!Enum.IsDefined(color))

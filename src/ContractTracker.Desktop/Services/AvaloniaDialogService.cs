@@ -4,8 +4,12 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using ContractTracker.Desktop.Localization;
 
 namespace ContractTracker.Desktop.Services;
 
@@ -80,6 +84,51 @@ public sealed class AvaloniaDialogService : IDialogService
         stream.SetLength(0);
         await write(stream);
         return true;
+    }
+
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    {
+        if (_topLevel() is not Window owner)
+        {
+            return false;
+        }
+
+        var dialog = new Window
+        {
+            Title = title,
+            Width = 460,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+
+        var cancel = new Button { Content = DesktopTexts.Get("Dialog_Cancel"), IsCancel = true, IsDefault = true, Padding = new Thickness(16, 8) };
+        var confirm = new Button { Content = confirmText, Padding = new Thickness(16, 8) };
+        confirm.Classes.Add("accent");
+        cancel.Click += (_, _) => dialog.Close(false);
+        confirm.Click += (_, _) => dialog.Close(true);
+
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(24),
+            Spacing = 16,
+            Children =
+            {
+                new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Spacing = 8,
+                    Children = { cancel, confirm },
+                },
+            },
+        };
+
+        dialog.Opened += (_, _) => cancel.Focus();
+        return await dialog.ShowDialog<bool>(owner);
     }
 
     public async Task<bool> LaunchFileAsync(string path)

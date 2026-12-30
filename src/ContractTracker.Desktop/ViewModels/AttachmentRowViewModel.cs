@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ContractTracker.Application.Contracts;
 using ContractTracker.Domain.Contracts;
+using ContractTracker.Desktop.Localization;
+using ContractTracker.Domain.Localization;
 
 namespace ContractTracker.Desktop.ViewModels;
 
@@ -40,13 +42,13 @@ public sealed partial class AttachmentRowViewModel : ObservableObject
     {
         get
         {
-            var added = Attachment.AddedUtc.ToLocalTime().ToString("dd.MM.yyyy", CultureInfo.GetCultureInfo("de-CH"));
-            var text = $"{FormatSize(Attachment.SizeBytes)} · hinzugefügt {added}";
-            return IsMissing ? $"⚠ Datei fehlt im Arbeitsbereich · {text}" : text;
+            var added = Attachment.AddedUtc.ToLocalTime().ToString("d", TextCulture.Current);
+            var text = DesktopTexts.Format("Attachment_Added", FormatSize(Attachment.SizeBytes), added);
+            return IsMissing ? DesktopTexts.Format("Attachment_Missing", text) : text;
         }
     }
 
-    [ObservableProperty] public partial bool IsConfirmingDelete { get; set; }
+    public void RefreshLanguage() => OnPropertyChanged(nameof(Details));
 
     [RelayCommand]
     private Task OpenAsync() => _open(this);
@@ -55,18 +57,12 @@ public sealed partial class AttachmentRowViewModel : ObservableObject
     private Task ExportAsync() => _export(this);
 
     [RelayCommand]
-    private void AskDelete() => IsConfirmingDelete = true;
-
-    [RelayCommand]
-    private void CancelDelete() => IsConfirmingDelete = false;
-
-    [RelayCommand]
     private Task DeleteAsync() => _delete(this);
 
     internal static string FormatSize(long bytes) => bytes switch
     {
         < 1024 => $"{bytes} B",
-        < 1024 * 1024 => $"{(bytes / 1024d).ToString("0.#", CultureInfo.GetCultureInfo("de-CH"))} KB",
-        _ => $"{(bytes / 1024d / 1024d).ToString("0.#", CultureInfo.GetCultureInfo("de-CH"))} MB",
+        < 1024 * 1024 => $"{(bytes / 1024d).ToString("0.#", TextCulture.Current)} KB",
+        _ => $"{(bytes / 1024d / 1024d).ToString("0.#", TextCulture.Current)} MB",
     };
 }

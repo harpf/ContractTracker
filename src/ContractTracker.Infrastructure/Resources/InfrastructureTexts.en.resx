@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Attachment.Error.Checksum" xml:space="preserve"><value>The file "{0}" does not match its stored checksum.</value></data>
+  <data name="Attachment.Error.Damaged" xml:space="preserve"><value>The file "{0}" is damaged or has been modified.</value></data>
+  <data name="Attachment.Error.Format" xml:space="preserve"><value>The file "{0}" is not a valid attachment.</value></data>
+  <data name="Attachment.Error.Missing" xml:space="preserve"><value>The file "{0}" is missing from the workspace (folder {1}).</value></data>
+  <data name="Attachment.Error.NotFound" xml:space="preserve"><value>The attachment was not found.</value></data>
+  <data name="Attachment.Error.SaveContractFirst" xml:space="preserve"><value>Please save the contract before attaching files.</value></data>
+  <data name="Attachment.Error.SourceNotFound" xml:space="preserve"><value>The file "{0}" was not found.</value></data>
+  <data name="Attachment.Error.TooLarge" xml:space="preserve"><value>The file "{0}" is larger than 100 MB and cannot be attached.</value></data>
+  <data name="Category.Error.Duplicate" xml:space="preserve"><value>The category "{0}" already exists.</value></data>
+  <data name="Workspace.Error.AlreadyExists" xml:space="preserve"><value>There is already a database in the selected workspace.</value></data>
+  <data name="Workspace.Error.CannotOpen" xml:space="preserve"><value>The database file could not be opened. Please check the path, permissions and whether the location is reachable.</value></data>
+  <data name="Workspace.Error.Locked" xml:space="preserve"><value>The workspace is currently locked, for example by another program or a running sync. Please try again later.</value></data>
+  <data name="Workspace.Error.NewerSchema" xml:space="preserve"><value>The workspace has schema version {0}; this version of the app supports up to version {1}. Please update the app.</value></data>
+  <data name="Workspace.Error.NoSqlCipher" xml:space="preserve"><value>The loaded SQLite library does not support SQLCipher.</value></data>
+  <data name="Workspace.Error.NotAWorkspace" xml:space="preserve"><value>The file is not a ContractTracker workspace.</value></data>
+  <data name="Workspace.Error.NotFound" xml:space="preserve"><value>No database was found in the selected workspace.</value></data>
+  <data name="Workspace.Error.PasswordRequired" xml:space="preserve"><value>Please enter the workspace password.</value></data>
+  <data name="Workspace.Error.PasswordTooShort" xml:space="preserve"><value>The workspace password must be at least {0} characters long.</value></data>
+  <data name="Workspace.Error.PathRequired" xml:space="preserve"><value>A workspace folder is required.</value></data>
+  <data name="Workspace.Error.Sqlite" xml:space="preserve"><value>Accessing the workspace failed (SQLite error {0}).</value></data>
+</root>

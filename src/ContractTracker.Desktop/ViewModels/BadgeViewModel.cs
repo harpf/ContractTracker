@@ -3,12 +3,13 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ContractTracker.Domain.Contracts;
+using ContractTracker.Desktop.Localization;
 
 namespace ContractTracker.Desktop.ViewModels;
 
 /// <summary>
 /// Darstellung einer Kategorie als Badge. <see cref="IsSelected"/> dient der Auswahl in
-/// der Vertragsmaske, <see cref="IsConfirmingDelete"/> der Löschbestätigung.
+/// der Vertragsmaske; gelöscht wird nach Bestätigung im Haupt-ViewModel.
 /// </summary>
 public sealed partial class BadgeViewModel : ObservableObject
 {
@@ -31,15 +32,8 @@ public sealed partial class BadgeViewModel : ObservableObject
 
     [ObservableProperty] public partial bool IsSelected { get; set; }
 
-    [ObservableProperty] public partial bool IsConfirmingDelete { get; set; }
-
     public IRelayCommand? DeleteCommand { get; init; }
 
-    [RelayCommand]
-    private void AskDelete() => IsConfirmingDelete = true;
-
-    [RelayCommand]
-    private void CancelDelete() => IsConfirmingDelete = false;
 }
 
 public static class BadgePalette
@@ -57,17 +51,8 @@ public static class BadgePalette
         _ => (Color.Parse("#EEF0EF"), Color.Parse("#5D6B69")),
     };
 
-    public static string Label(CategoryColor color) => color switch
-    {
-        CategoryColor.Teal => "Petrol",
-        CategoryColor.Blue => "Blau",
-        CategoryColor.Violet => "Violett",
-        CategoryColor.Rose => "Rosa",
-        CategoryColor.Amber => "Ocker",
-        CategoryColor.Green => "Grün",
-        CategoryColor.Slate => "Grau",
-        _ => color.ToString(),
-    };
+    public static string Label(CategoryColor color) =>
+        Enum.IsDefined(color) ? DesktopTexts.Get($"Color_{color}") : color.ToString();
 
     public static IBrush Swatch(CategoryColor color) => new SolidColorBrush(Colors(color).Foreground);
 }
