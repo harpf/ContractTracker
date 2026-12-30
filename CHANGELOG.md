@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an ContractTracker. Versionen folgen
 [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in
 `Directory.Build.props`; der Ablauf ist in `docs/04-release.md` beschrieben.
 
+## [1.0.2] – 2026-12-30
+
+Keine funktionalen Änderungen gegenüber 1.0.1; neue Versionsnummer für die
+Veröffentlichung. Enthält Konfliktschutz, automatische Sicherungen und „Zum Bearbeiten
+wechseln" (siehe 1.0.1).
+
 ## [1.0.1] – 2026-12-30
 
 ### Neu
