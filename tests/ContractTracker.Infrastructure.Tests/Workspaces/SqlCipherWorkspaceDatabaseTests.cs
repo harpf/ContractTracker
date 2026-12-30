@@ -19,7 +19,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     [Fact]
     public async Task CreateAndOpen_UsesSqlCipherAndCurrentSchemaVersion()
     {
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
 
         await using (var created = await database.CreateAsync(_directory, Password))
         {
@@ -34,7 +34,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     [Fact]
     public async Task Open_WithWrongPassword_IsRejected()
     {
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
         await (await database.CreateAsync(_directory, Password)).DisposeAsync();
 
         await Assert.ThrowsAsync<WorkspaceAuthenticationException>(() =>
@@ -45,7 +45,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     public async Task DatabaseFile_DoesNotContainContractPlaintext()
     {
         const string marker = "ERFUNDENER-KLARTEXT-MARKER-9f62d";
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
         await using (var session = await database.CreateAsync(_directory, Password))
         {
             await session.Contracts.SaveAsync(Contract.CreateNew($"{marker} Partner", $"{marker} Vertrag") with
@@ -77,7 +77,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
             await command.ExecuteNonQueryAsync();
         }
 
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
 
         await Assert.ThrowsAsync<WorkspaceAuthenticationException>(() =>
             database.OpenAsync(_directory, Password));
@@ -86,7 +86,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     [Fact]
     public async Task Create_WithShortPassword_IsRejected()
     {
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             database.CreateAsync(_directory, "zu-kurz"));
@@ -97,7 +97,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     public async Task Open_WithShortWrongPassword_ReportsAuthenticationFailure()
     {
         // Die Mindestlänge gilt nur beim Erstellen; beim Öffnen entscheidet SQLCipher.
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
         await (await database.CreateAsync(_directory, Password)).DisposeAsync();
 
         await Assert.ThrowsAsync<WorkspaceAuthenticationException>(() =>
@@ -107,7 +107,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     [Fact]
     public async Task Create_WhenDatabaseExists_IsRejectedAndKeepsExistingFile()
     {
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
         await (await database.CreateAsync(_directory, Password)).DisposeAsync();
         var before = await File.ReadAllBytesAsync(DatabasePath);
 
@@ -121,7 +121,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     [Fact]
     public async Task Open_WithNewerSchemaVersion_IsRejectedWithoutAuthenticationError()
     {
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
         await (await database.CreateAsync(_directory, Password)).DisposeAsync();
         await ExecuteAsync("PRAGMA user_version = 99;");
 
@@ -143,7 +143,7 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
             PRAGMA user_version = 1;
             """);
 
-        var database = new SqlCipherWorkspaceDatabase();
+        var database = TestWorkspace.NewDatabase();
         await using (var session = await database.OpenAsync(_directory, Password))
         {
             Assert.Equal(5, session.Info.SchemaVersion);
@@ -156,24 +156,16 @@ public sealed class SqlCipherWorkspaceDatabaseTests : IDisposable
     }
 
     [Fact]
-    public async Task Open_WhenDatabaseIsLocked_ReportsLockNotPassword()
+    public async Task Open_WhileOpenElsewhere_ReportsComputerNotPassword()
     {
-        var database = new SqlCipherWorkspaceDatabase();
-        await (await database.CreateAsync(_directory, Password)).DisposeAsync();
+        await using var first = await TestWorkspace.NewDatabase("ERFUNDENER-RECHNER-A").CreateAsync(_directory, Password);
 
-        await using var locker = SqlCipherWorkspaceDatabase.OpenConnection(_directory, Password);
-        await locker.OpenAsync();
-        await using (var command = locker.CreateCommand())
-        {
-            command.CommandText = "PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE;";
-            await command.ExecuteNonQueryAsync();
-        }
+        var exception = await Assert.ThrowsAsync<WorkspaceInUseException>(() =>
+            TestWorkspace.NewDatabase("ERFUNDENER-RECHNER-B").OpenAsync(_directory, Password));
 
-        var exception = await Assert.ThrowsAsync<WorkspaceException>(() =>
-            database.OpenAsync(_directory, Password));
-
-        Assert.IsNotType<WorkspaceAuthenticationException>(exception);
-        Assert.Contains("gesperrt", exception.Message, StringComparison.Ordinal);
+        Assert.Equal("ERFUNDENER-RECHNER-A", exception.Usage.ComputerName);
+        Assert.False(exception.Usage.IsStale);
+        Assert.Contains("ERFUNDENER-RECHNER-A", exception.Message, StringComparison.Ordinal);
     }
 
     private async Task ExecuteAsync(string sql)

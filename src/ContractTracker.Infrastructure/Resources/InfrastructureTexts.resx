@@ -12,9 +12,14 @@
   <data name="Attachment.Error.SaveContractFirst" xml:space="preserve"><value>Bitte den Vertrag zuerst speichern, bevor Dateien angehängt werden.</value></data>
   <data name="Attachment.Error.SourceNotFound" xml:space="preserve"><value>Die Datei „{0}" wurde nicht gefunden.</value></data>
   <data name="Attachment.Error.TooLarge" xml:space="preserve"><value>Die Datei „{0}" ist grösser als 100 MB und kann nicht angehängt werden.</value></data>
+  <data name="Backup.Error.Additional" xml:space="preserve"><value>Zusätzlicher Speicherort nicht erreichbar: {0}</value></data>
+  <data name="Backup.Error.Checksum" xml:space="preserve"><value>Die Prüfsumme der Sicherung stimmt nicht; die Datei ist beschädigt oder unvollständig.</value></data>
+  <data name="Backup.Error.Integrity" xml:space="preserve"><value>Die Sicherung hat die Integritätsprüfung nicht bestanden.</value></data>
+  <data name="Backup.Error.TargetNotEmpty" xml:space="preserve"><value>Der Zielordner für die Wiederherstellung muss leer sein.</value></data>
   <data name="Category.Error.Duplicate" xml:space="preserve"><value>Die Kategorie „{0}" gibt es bereits.</value></data>
   <data name="Workspace.Error.AlreadyExists" xml:space="preserve"><value>Im gewählten Arbeitsbereich ist bereits eine Datenbank vorhanden.</value></data>
   <data name="Workspace.Error.CannotOpen" xml:space="preserve"><value>Die Datenbankdatei konnte nicht geöffnet werden. Bitte Pfad, Berechtigungen und Erreichbarkeit des Speicherorts prüfen.</value></data>
+  <data name="Workspace.Error.Integrity" xml:space="preserve"><value>Die Datenbank im Arbeitsbereich hat die Integritätsprüfung nicht bestanden. Bitte eine Sicherung wiederherstellen.</value></data>
   <data name="Workspace.Error.Locked" xml:space="preserve"><value>Der Arbeitsbereich ist gerade gesperrt, etwa durch ein anderes Programm oder eine laufende Synchronisation. Bitte später erneut versuchen.</value></data>
   <data name="Workspace.Error.NewerSchema" xml:space="preserve"><value>Der Arbeitsbereich hat die Schema-Version {0}; diese App-Version unterstützt höchstens Version {1}. Bitte die App aktualisieren.</value></data>
   <data name="Workspace.Error.NoSqlCipher" xml:space="preserve"><value>Die geladene SQLite-Bibliothek unterstützt SQLCipher nicht.</value></data>
@@ -24,4 +29,5 @@
   <data name="Workspace.Error.PasswordTooShort" xml:space="preserve"><value>Das Arbeitsbereich-Passwort muss mindestens {0} Zeichen enthalten.</value></data>
   <data name="Workspace.Error.PathRequired" xml:space="preserve"><value>Arbeitsbereichspfad ist erforderlich.</value></data>
   <data name="Workspace.Error.Sqlite" xml:space="preserve"><value>Zugriff auf den Arbeitsbereich fehlgeschlagen (SQLite-Fehler {0}).</value></data>
+  <data name="Workspace.Error.WriteBack" xml:space="preserve"><value>Die Änderung ist lokal gespeichert, konnte aber nicht in den Arbeitsbereich geschrieben werden (Ordner nicht erreichbar?). Sie wird beim nächsten Speichern oder beim Sperren erneut übertragen.</value></data>
 </root>

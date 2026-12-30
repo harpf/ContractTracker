@@ -24,6 +24,7 @@ public sealed class LabelsTests : LanguageTestBase
             .Concat(Enum.GetValues<TaxTreatment>().Select(Labels.Tax))
             .Concat(Enum.GetValues<BillingInterval>().Select(Labels.Interval))
             .Concat(Enum.GetValues<CategoryColor>().Select(BadgePalette.Label))
+            .Concat(Enum.GetValues<ContractTracker.Application.Workspaces.BackupReason>().Select(BackupRowViewModel.ReasonText))
             .ToArray();
 
         Assert.All(texts, text => Assert.False(text.StartsWith('['), $"Fehlender Text: {text}"));

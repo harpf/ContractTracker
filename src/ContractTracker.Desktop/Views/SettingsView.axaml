@@ -55,7 +55,8 @@
                                         <TextBlock Text="{Binding Name}" Foreground="{Binding Foreground}" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                        <Button Content="{l:T Common_DeleteEllipsis}" Command="{Binding DeleteCommand}" Padding="10,4" />
+                                        <Button Content="{l:T Common_DeleteEllipsis}" Command="{Binding DeleteCommand}" Padding="10,4"
+                                                IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).CanEdit}" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -74,8 +75,59 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Grid.Column="2" Content="{l:T Settings_CreateCategory}" Command="{Binding AddCategoryCommand}" Padding="16,8" />
+                        <Button Grid.Column="2" Content="{l:T Settings_CreateCategory}" Command="{Binding AddCategoryCommand}" Padding="16,8" IsEnabled="{Binding CanEdit}" />
                     </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" IsVisible="{Binding IsUnlocked}">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="h2" Text="{l:T Backup_Title}" />
+                    <TextBlock Classes="muted" Text="{l:T Backup_Hint}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="{Binding BackupStatusText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding BackupErrorText}" Foreground="#8A3A12" TextWrapping="Wrap"
+                                       IsVisible="{Binding BackupErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{l:T Backup_Now}" Command="{Binding BackupNowCommand}" Padding="16,8" IsEnabled="{Binding CanEdit}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowDefinitions="Auto,Auto">
+                        <TextBlock Classes="label" Text="{l:T Backup_KeepCount}" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="{l:T Backup_KeepDays}" />
+                        <NumericUpDown Grid.Row="1" Value="{Binding BackupKeepCount}" Minimum="1" Maximum="365" Increment="1" FormatString="0" Width="200" HorizontalAlignment="Left" />
+                        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding BackupKeepDays}" Minimum="1" Maximum="3650" Increment="1" FormatString="0" Width="200" HorizontalAlignment="Left" />
+                        <Button Grid.Row="1" Grid.Column="2" Content="{l:T Backup_SaveRetention}" Command="{Binding SaveBackupRetentionCommand}" Padding="16,8" IsEnabled="{Binding CanEdit}" />
+                    </Grid>
+                    <TextBlock Classes="muted" Text="{l:T Backup_RetentionHint}" TextWrapping="Wrap" />
+
+                    <TextBlock Classes="label" Text="{l:T Backup_AdditionalTitle}" Margin="0,8,0,0" />
+                    <TextBlock Classes="muted" Text="{l:T Backup_AdditionalHint}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding AdditionalBackupPath}" IsReadOnly="True" PlaceholderText="{l:T Common_NotSet}" />
+                        <Button Grid.Column="1" Content="{l:T Backup_ChooseAdditional}" Command="{Binding PickAdditionalBackupFolderCommand}" />
+                        <Button Grid.Column="2" Content="{l:T Backup_RemoveAdditional}" Command="{Binding RemoveAdditionalBackupFolderCommand}"
+                                IsVisible="{Binding HasAdditionalBackupPath}" />
+                    </Grid>
+                    <TextBlock Text="{Binding AdditionalBackupStatusText}" TextWrapping="Wrap" />
+
+                    <TextBlock Classes="label" Text="{l:T Backup_ListTitle}" Margin="0,8,0,0" />
+                    <TextBlock Classes="muted" Text="{l:T Backup_RestoreHint}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Backups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BackupRowViewModel">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                        <TextBlock Classes="muted" Text="{Binding Details}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{l:T Backup_Restore}" Command="{Binding RestoreCommand}" Padding="10,4"
+                                            IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).CanEdit}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Border>
 

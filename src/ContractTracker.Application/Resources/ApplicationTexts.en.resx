@@ -9,4 +9,8 @@
   <data name="Calendar.Summary" xml:space="preserve"><value>Cancellation deadline: {0}</value></data>
   <data name="Timeline.WithoutCategory" xml:space="preserve"><value>No category</value></data>
   <data name="Workspace.Error.Authentication" xml:space="preserve"><value>The workspace could not be unlocked. The password or the file is not valid.</value></data>
+  <data name="Workspace.Error.Conflict" xml:space="preserve"><value>The workspace has been changed on another computer in the meantime. Your change is only saved locally; nothing was overwritten.</value></data>
+  <data name="Workspace.Error.InUse" xml:space="preserve"><value>The workspace is currently in use on “{0}” (last reported {1}).</value></data>
+  <data name="Workspace.Error.InUseStale" xml:space="preserve"><value>The last usage notice is from “{0}” ({1}) and is out of date – perhaps ContractTracker was not closed properly there.</value></data>
+  <data name="Workspace.Error.ReadOnly" xml:space="preserve"><value>The workspace is open read-only; changes are not possible.</value></data>
 </root>

@@ -12,8 +12,9 @@ Windows 11 und macOS 14+, umgesetzt mit .NET 10, C#, Avalonia UI und SQLite. Umg
 sind Verträge mit Fristberechnung und Rechenweg, Verlängerungsvorschlag,
 Änderungsprotokoll, Kostenpositionen, Kategorien als Badges, eine Timeline der
 Restlaufzeiten, verschlüsselte Dateianhänge, historische Verträge, ICS-Export, eine
-zweisprachige Oberfläche (Deutsch/Englisch) und ein verschlüsselter SQLCipher-Arbeitsbereich. Abonnemente, Dokumente, Sicherungen, Benachrichtigungen und
-der Konfliktschutz für mehrere Computer fehlen noch. Der genaue Stand steht in
+zweisprachige Oberfläche (Deutsch/Englisch), ein verschlüsselter SQLCipher-Arbeitsbereich
+mit lokaler Arbeitskopie und Konfliktschutz für mehrere Computer sowie geprüfte
+automatische Sicherungen. Abonnemente, Dokumente und Benachrichtigungen fehlen noch. Der genaue Stand steht in
 `.claude/memory/arbeitsstand.md`.
 
 Vor dem fachlichen MVP gilt weiterhin: **zuerst nachweisen, dann bauen.** Phase 0 prüft

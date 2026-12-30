@@ -26,6 +26,8 @@ public partial class App : Avalonia.Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             SqlCipherWorkspaceDatabase.CleanupTemporaryFiles();
+            var workspaceDatabase = new SqlCipherWorkspaceDatabase();
+            workspaceDatabase.CleanupStaleWorkingCopies();
 
             var settingsDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -41,7 +43,7 @@ public partial class App : Avalonia.Application
 
             var window = new MainWindow();
             var viewModel = new MainViewModel(
-                new SqlCipherWorkspaceDatabase(),
+                workspaceDatabase,
                 settingsStore,
                 new IcsCalendarFileWriter(),
                 new AvaloniaDialogService(() => window),
@@ -53,7 +55,8 @@ public partial class App : Avalonia.Application
             // Datenbank beim Beenden sauber schliessen.
             desktop.Exit += (_, _) =>
             {
-                viewModel.CloseSessionAsync().AsTask().GetAwaiter().GetResult();
+                // Im Thread-Pool: Zurückschreiben und Freigeben dürfen nicht auf den blockierten UI-Thread warten.
+                Task.Run(() => viewModel.CloseSessionAsync().AsTask()).GetAwaiter().GetResult();
                 settingsStore.Dispose();
             };
         }

@@ -1,8 +1,28 @@
 # Betrieb, Sicherung und Wiederherstellung
 
-Stand: 2026-12-07 | Status: **Verfahren festgelegt, SQLCipher-Basis implementiert** —
-der lokale verschlüsselte Arbeitsbereich ist prototypisch vorhanden; Sicherung und
-Wiederherstellung sind noch nicht implementiert.
+Stand: 2026-12-30 | Status: **umgesetzt mit Version 1.0.1** — automatische, geprüfte
+Sicherungen mit einstellbarer Aufbewahrung, zusätzlicher Speicherort und
+Wiederherstellung in einen leeren Ordner. Offen: Entsperren auf einem zweiten Computer
+mit Wiederherstellungsschlüssel (E-15) und der Restore-Test mit echten Daten.
+
+## Umsetzung (1.0.1)
+
+- Ordner `Sicherungen` im Arbeitsbereich; Dateiname mit Zeitpunkt und Anlass, dazu eine
+  Begleitdatei `.json` mit Zeitpunkt, Schema- und Datenversion, SHA-256 und Computer.
+- Prüfung: Die Kopie wird per `ATTACH` mit dem Schlüssel der offenen Sitzung entschlüsselt
+  gelesen (`integrity_check`, Schema-Version, Tabelle `contracts`); erst dann zählt sie.
+- Aufbewahrung (in `app_metadata`, gilt für alle Computer): höchstens *Anzahl*
+  Sicherungen und höchstens *Tage*; Standard 10 und 7. Die neueste bleibt immer;
+  Dateien ohne Begleitdatei werden nie gelöscht.
+- Zusätzlicher Ort (nur auf diesem Computer gespeichert):
+  `<Ort>/ContractTracker/<Arbeitsbereichs-ID>/Sicherungen` und `…/Anhaenge`. Anhänge
+  werden nur ergänzt, nie gelöscht, weil ältere Sicherungen sie brauchen.
+- Wiederherstellen: Prüfsumme, Kopie in einen leeren Ordner, Prüfung, Anhänge aus dem
+  Ordner `Anhaenge` neben `Sicherungen`; der wiederhergestellte Arbeitsbereich bekommt
+  eine neue Kennung.
+- Konfliktschutz: lokale Arbeitskopie unter `%LocalAppData%\ContractTracker\Arbeitskopien`,
+  Nutzungsmeldung `contracttracker.lock`, Versionsprüfung vor jedem Zurückschreiben,
+  Konfliktkopien im Ordner `Konflikte` (siehe CHANGELOG 1.0.1).
 
 Dieses Dokument steht bewusst früh, weil die Sicherung eingerichtet sein muss, **bevor**
 der erste echte Vertrag erfasst wird. Danach ist es zu spät.

@@ -24,7 +24,10 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
     public const string FolderName = "Anhaenge";
 
     private const string KeyName = "attachment_key_v1";
-    private const string FileExtension = ".cta";
+    private const string FileExtension = StoredFileExtension;
+
+    /// <summary>Endung der verschlüsselten Anhangdateien; auch für Sicherung und Wiederherstellung.</summary>
+    internal const string StoredFileExtension = ".cta";
     private const int NonceSize = 12;
     private const int TagSize = 16;
     private static readonly byte[] Magic = "CTA1"u8.ToArray();
@@ -86,6 +89,7 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
     public async Task<Attachment> AddAsync(Guid contractId, string sourcePath, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
+        _gate.EnsureWritable();
 
         var source = new FileInfo(sourcePath);
         if (!source.Exists)
@@ -172,6 +176,7 @@ internal sealed class SqliteAttachmentStore : IAttachmentStore, IDisposable
 
     public Task DeleteAsync(Guid attachmentId, CancellationToken cancellationToken = default)
     {
+        _gate.EnsureWritable();
         return _gate.RunAsync(async () =>
         {
             var attachment = await FindAsync(attachmentId, cancellationToken)

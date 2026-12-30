@@ -9,15 +9,34 @@ public interface IWorkspaceDatabase
         string password,
         CancellationToken cancellationToken = default);
 
+    /// <exception cref="WorkspaceInUseException">
+    /// Ein anderer Computer (oder eine andere Instanz) meldet die Nutzung. Mit
+    /// <see cref="WorkspaceOpenMode.ReadOnly"/> oder, bei veralteter Meldung,
+    /// <see cref="WorkspaceOpenMode.TakeOver"/> erneut öffnen.
+    /// </exception>
     Task<IWorkspaceSession> OpenAsync(
         string workspacePath,
         string password,
+        WorkspaceOpenMode mode = WorkspaceOpenMode.Normal,
         CancellationToken cancellationToken = default);
 }
 
+public enum WorkspaceOpenMode
+{
+    /// <summary>Exklusiv öffnen; scheitert an einer fremden Nutzungsmeldung.</summary>
+    Normal,
+
+    /// <summary>Nur lesen; schreibt keine Nutzungsmeldung und nichts zurück.</summary>
+    ReadOnly,
+
+    /// <summary>Eine veraltete fremde Nutzungsmeldung nach Warnung übernehmen.</summary>
+    TakeOver,
+}
+
 /// <summary>
-/// Entsperrter Arbeitsbereich. Solange die Sitzung besteht, bleibt die Datenbank
-/// geöffnet; das Passwort selbst wird nicht aufbewahrt.
+/// Entsperrter Arbeitsbereich. Gearbeitet wird in einer lokalen, verschlüsselten
+/// Arbeitskopie; jede Änderung wird sofort atomar in den Arbeitsbereich zurückgeschrieben.
+/// Das Passwort selbst wird nicht aufbewahrt.
 /// </summary>
 public interface IWorkspaceSession : IAsyncDisposable
 {
@@ -28,7 +47,61 @@ public interface IWorkspaceSession : IAsyncDisposable
     ICategoryRepository Categories { get; }
 
     IAttachmentStore Attachments { get; }
+
+    IWorkspaceBackups Backups { get; }
+
+    /// <summary>Warum nur gelesen werden darf; <see cref="ReadOnlyReason.None"/> heisst schreibbar.</summary>
+    ReadOnlyReason ReadOnlyReason { get; }
+
+    bool IsReadOnly => ReadOnlyReason != ReadOnlyReason.None;
+
+    /// <summary>Wer den Arbeitsbereich zuletzt belegt hat, falls lesend wegen fremder Nutzung.</summary>
+    WorkspaceUsage? OtherUsage { get; }
+
+    /// <summary>Der Arbeitsbereich wurde seit dem letzten Rückschreiben anderswo geändert.</summary>
+    bool HasConflict { get; }
+
+    /// <summary>Zeitpunkt des letzten erfolgreichen Rückschreibens in den Arbeitsbereich.</summary>
+    DateTimeOffset? LastSavedUtc { get; }
+
+    /// <summary>
+    /// Zustand hat sich ausserhalb eines Aufrufs geändert, z. B. Nutzungsmeldung verloren.
+    /// Wird nicht auf dem UI-Thread ausgelöst.
+    /// </summary>
+    event EventHandler? StateChanged;
+
+    /// <summary>
+    /// Löst einen Konflikt. Der jeweils andere Stand bleibt als verschlüsselte
+    /// Konfliktkopie im Ordner „Konflikte" erhalten; vorher wird gesichert.
+    /// </summary>
+    Task<string> ResolveConflictAsync(ConflictChoice choice, CancellationToken cancellationToken = default);
 }
+
+public enum ReadOnlyReason
+{
+    None,
+
+    /// <summary>Beim Öffnen so gewählt, weil ein anderer Computer den Arbeitsbereich nutzt.</summary>
+    InUseElsewhere,
+
+    /// <summary>Der Stand im Arbeitsbereich ist älter als der auf diesem Computer zuletzt gespeicherte.</summary>
+    OlderThanKnown,
+
+    /// <summary>Die eigene Nutzungsmeldung wurde während der Sitzung übernommen oder entfernt.</summary>
+    UsageLost,
+}
+
+public enum ConflictChoice
+{
+    /// <summary>Stand im Arbeitsbereich behalten; eigene Änderungen als Konfliktkopie sichern.</summary>
+    KeepWorkspace,
+
+    /// <summary>Eigenen Stand zurückschreiben; den Stand im Arbeitsbereich als Konfliktkopie sichern.</summary>
+    KeepMine,
+}
+
+/// <summary>Nutzungsmeldung ohne fachliche Inhalte.</summary>
+public sealed record WorkspaceUsage(string ComputerName, DateTimeOffset StartedUtc, DateTimeOffset RenewedUtc, bool IsStale);
 
 public sealed record WorkspaceInfo(
     string WorkspacePath,

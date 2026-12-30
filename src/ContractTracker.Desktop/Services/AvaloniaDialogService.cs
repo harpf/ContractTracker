@@ -86,17 +86,20 @@ public sealed class AvaloniaDialogService : IDialogService
         return true;
     }
 
-    public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText) =>
+        await ChooseAsync(title, message, [confirmText]) == 0;
+
+    public async Task<int?> ChooseAsync(string title, string message, IReadOnlyList<string> options)
     {
         if (_topLevel() is not Window owner)
         {
-            return false;
+            return null;
         }
 
         var dialog = new Window
         {
             Title = title,
-            Width = 460,
+            Width = 600,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
             ShowInTaskbar = false,
@@ -104,10 +107,28 @@ public sealed class AvaloniaDialogService : IDialogService
         };
 
         var cancel = new Button { Content = DesktopTexts.Get("Dialog_Cancel"), IsCancel = true, IsDefault = true, Padding = new Thickness(16, 8) };
-        var confirm = new Button { Content = confirmText, Padding = new Thickness(16, 8) };
-        confirm.Classes.Add("accent");
-        cancel.Click += (_, _) => dialog.Close(false);
-        confirm.Click += (_, _) => dialog.Close(true);
+        cancel.Click += (_, _) => dialog.Close(-1);
+        // Umbrechend, damit auch lange Antworten (z. B. in der Konfliktfrage) vollständig sichtbar sind.
+        var buttons = new WrapPanel
+        {
+            HorizontalAlignment = HorizontalAlignment.Right,
+            ItemSpacing = 8,
+            LineSpacing = 8,
+            Children = { cancel },
+        };
+
+        for (var index = 0; index < options.Count; index++)
+        {
+            var choice = index;
+            var button = new Button { Content = options[index], Padding = new Thickness(16, 8) };
+            if (index == 0)
+            {
+                button.Classes.Add("accent");
+            }
+
+            button.Click += (_, _) => dialog.Close(choice);
+            buttons.Children.Add(button);
+        }
 
         dialog.Content = new StackPanel
         {
@@ -117,18 +138,13 @@ public sealed class AvaloniaDialogService : IDialogService
             {
                 new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                    Spacing = 8,
-                    Children = { cancel, confirm },
-                },
+                buttons,
             },
         };
 
         dialog.Opened += (_, _) => cancel.Focus();
-        return await dialog.ShowDialog<bool>(owner);
+        var result = await dialog.ShowDialog<int>(owner);
+        return result >= 0 ? result : null;
     }
 
     public async Task<bool> LaunchFileAsync(string path)

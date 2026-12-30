@@ -8,6 +8,32 @@
   <data name="App_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Attachment_Added" xml:space="preserve"><value>{0} · added {1}</value></data>
   <data name="Attachment_Missing" xml:space="preserve"><value>⚠ File missing from the workspace · {0}</value></data>
+  <data name="Backup_AdditionalHint" xml:space="preserve"><value>For example a USB drive or a NAS share. It receives every backup and a copy of the encrypted attachments. Applies to this computer only.</value></data>
+  <data name="Backup_AdditionalNone" xml:space="preserve"><value>No additional location chosen. Without one, the attachments are lost as well if the workspace is lost.</value></data>
+  <data name="Backup_AdditionalPending" xml:space="preserve"><value>Will be used for the next backup.</value></data>
+  <data name="Backup_AdditionalSuccess" xml:space="preserve"><value>Last successful: {0}</value></data>
+  <data name="Backup_AdditionalTitle" xml:space="preserve"><value>Additional location</value></data>
+  <data name="Backup_AutomaticError" xml:space="preserve"><value>⚠ Last automatic backup failed: {0}</value></data>
+  <data name="Backup_ChooseAdditional" xml:space="preserve"><value>Choose folder …</value></data>
+  <data name="Backup_Hint" xml:space="preserve"><value>After the first change of a day, an encrypted backup is created automatically in the workspace’s “Sicherungen” folder. Every backup is decrypted and checked before it counts; older ones are only deleted afterwards, according to your rules. The newest one is always kept.</value></data>
+  <data name="Backup_KeepCount" xml:space="preserve"><value>Keep at most this many backups</value></data>
+  <data name="Backup_KeepDays" xml:space="preserve"><value>Keep backups for this many days</value></data>
+  <data name="Backup_Last" xml:space="preserve"><value>Last backup: {0} · {1}</value></data>
+  <data name="Backup_ListTitle" xml:space="preserve"><value>Existing backups</value></data>
+  <data name="Backup_LocationAdditional" xml:space="preserve"><value>Additional location</value></data>
+  <data name="Backup_LocationWorkspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Backup_None" xml:space="preserve"><value>No backup yet.</value></data>
+  <data name="Backup_Now" xml:space="preserve"><value>Back up now</value></data>
+  <data name="Backup_Reason_BeforeConflictResolution" xml:space="preserve"><value>Before conflict decision</value></data>
+  <data name="Backup_Reason_BeforeMigration" xml:space="preserve"><value>Before database update</value></data>
+  <data name="Backup_Reason_Daily" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Backup_Reason_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Backup_RemoveAdditional" xml:space="preserve"><value>Remove</value></data>
+  <data name="Backup_Restore" xml:space="preserve"><value>Restore …</value></data>
+  <data name="Backup_RestoreHint" xml:space="preserve"><value>A backup is always restored into a new, empty folder; the current workspace stays unchanged.</value></data>
+  <data name="Backup_RetentionHint" xml:space="preserve"><value>Backups that are older or exceed the number are deleted. This applies to the workspace, so on all computers.</value></data>
+  <data name="Backup_SaveRetention" xml:space="preserve"><value>Apply</value></data>
+  <data name="Backup_Title" xml:space="preserve"><value>Backups</value></data>
   <data name="Calendar_FileNameAll" xml:space="preserve"><value>contracttracker-notice-deadlines</value></data>
   <data name="Calendar_FileNameOne" xml:space="preserve"><value>contracttracker-notice-deadline</value></data>
   <data name="Color_Amber" xml:space="preserve"><value>Ochre</value></data>
@@ -49,6 +75,10 @@
   <data name="Confirm_UpdateAction" xml:space="preserve"><value>Install and restart</value></data>
   <data name="Confirm_UpdateMessage" xml:space="preserve"><value>ContractTracker will download the new version, lock the workspace and restart. Your data stays unchanged.</value></data>
   <data name="Confirm_UpdateTitle" xml:space="preserve"><value>Install update?</value></data>
+  <data name="Conflict_KeepMine" xml:space="preserve"><value>Keep my version</value></data>
+  <data name="Conflict_KeepWorkspace" xml:space="preserve"><value>Use the workspace version</value></data>
+  <data name="Conflict_Message" xml:space="preserve"><value>Since you opened the workspace, it has been changed on another computer. Nothing is overwritten without your decision. The version you do not choose is kept as an encrypted conflict copy in the “Konflikte” folder; a backup is made first as well.</value></data>
+  <data name="Conflict_Title" xml:space="preserve"><value>Workspace was changed elsewhere</value></data>
   <data name="Contracts_Counts" xml:space="preserve"><value>{0} current · {1} historical</value></data>
   <data name="Contracts_Locked" xml:space="preserve"><value>🔒 Please unlock the workspace in Settings first.</value></data>
   <data name="Contracts_New" xml:space="preserve"><value>＋ New contract</value></data>
@@ -186,8 +216,21 @@
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Nav_UpdateAvailable" xml:space="preserve"><value>⬆ Update available</value></data>
   <data name="Nav_Workspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Notice_Conflict" xml:space="preserve"><value>Conflict: the workspace was changed on another computer. Your last change is only saved locally. Please decide which version applies.</value></data>
+  <data name="Notice_InUseElsewhere" xml:space="preserve"><value>Opened read-only: the workspace is in use on “{0}” (last reported {1}). Changes are only possible once it has been locked there or ContractTracker has been closed.</value></data>
+  <data name="Notice_OlderThanKnown" xml:space="preserve"><value>Opened read-only: the data in the workspace is older than the last version saved on this computer. Synchronisation (OneDrive, Dropbox, NAS) has probably not finished yet. Please wait a moment, lock and open again.</value></data>
+  <data name="Notice_ReadOnlyChosen" xml:space="preserve"><value>Opened read-only. To edit, lock and open it normally.</value></data>
+  <data name="Notice_ResolveConflict" xml:space="preserve"><value>Resolve conflict …</value></data>
+  <data name="Notice_UsageLost" xml:space="preserve"><value>Read-only: the workspace has been taken over by “{0}”. No more changes are possible here; please lock and open again later.</value></data>
+  <data name="Notice_UsageLostUnknown" xml:space="preserve"><value>Read-only: the workspace was changed on another computer in the meantime. No more changes are possible here; please lock and open again.</value></data>
   <data name="NumberFormat_Germany" xml:space="preserve"><value>Germany (de-DE)</value></data>
   <data name="NumberFormat_Switzerland" xml:space="preserve"><value>Switzerland (de-CH)</value></data>
+  <data name="Open_InUseMessage" xml:space="preserve"><value>The workspace is open on “{0}” (last reported {1}). Editing on two computers at the same time is not possible. You can open it read-only here, or first lock it or close ContractTracker there.</value></data>
+  <data name="Open_InUseTitle" xml:space="preserve"><value>Workspace in use</value></data>
+  <data name="Open_ReadOnly" xml:space="preserve"><value>Open read-only</value></data>
+  <data name="Open_StaleMessage" xml:space="preserve"><value>According to the usage notice, the workspace was last open on “{0}” at {1}. The notice is out of date – ContractTracker was probably not closed properly there. Only take it over if you are sure ContractTracker is no longer running on “{0}”.</value></data>
+  <data name="Open_StaleTitle" xml:space="preserve"><value>Out-of-date usage notice</value></data>
+  <data name="Open_TakeOver" xml:space="preserve"><value>Take over and open</value></data>
   <data name="Overview_Cards" xml:space="preserve"><value>Payment cards</value></data>
   <data name="Overview_CardsHint" xml:space="preserve"><value>When a card expires, payments fail. Update it with the provider in good time.</value></data>
   <data name="Overview_CostsHint" xml:space="preserve"><value>Active and planned contracts, per currency and tax status. Excludes one-off and per-event items.</value></data>
@@ -219,11 +262,13 @@
   <data name="Payment_Invoice" xml:space="preserve"><value>Invoice</value></data>
   <data name="Payment_Other" xml:space="preserve"><value>Other</value></data>
   <data name="Payment_PayPal" xml:space="preserve"><value>PayPal</value></data>
+  <data name="Picker_AdditionalBackup" xml:space="preserve"><value>Choose an additional backup location</value></data>
   <data name="Picker_AttachFiles" xml:space="preserve"><value>Attach files to the contract</value></data>
   <data name="Picker_CalendarFileType" xml:space="preserve"><value>iCalendar file</value></data>
   <data name="Picker_ExportCalendar" xml:space="preserve"><value>Export notice deadlines as a calendar file</value></data>
   <data name="Picker_ExportFile" xml:space="preserve"><value>Export decrypted file</value></data>
   <data name="Picker_ExportFolder" xml:space="preserve"><value>Choose a destination folder for the files</value></data>
+  <data name="Picker_RestoreFolder" xml:space="preserve"><value>Choose an empty folder for the restore</value></data>
   <data name="Picker_WorkspaceFolder" xml:space="preserve"><value>Choose a folder for the workspace</value></data>
   <data name="Reference_EndOfTerm" xml:space="preserve"><value>at the end of the term</value></data>
   <data name="Reference_SpecificDate" xml:space="preserve"><value>to a fixed date</value></data>
@@ -250,7 +295,7 @@
   <data name="Settings_ShowPassword" xml:space="preserve"><value>Show password</value></data>
   <data name="Settings_UpdatesHint" xml:space="preserve"><value>Updates come from the public GitHub releases. The app checks on start and only installs after you confirm. Uninstall via Windows Settings → Apps; your workspace, attachments and settings are kept.</value></data>
   <data name="Settings_UpdatesTitle" xml:space="preserve"><value>Version and updates</value></data>
-  <data name="Settings_WorkspaceHint" xml:space="preserve"><value>The folder can be local, in OneDrive/Dropbox or on a mounted network share. Important: never open the workspace on two computers at the same time – protection against this is not built in yet.</value></data>
+  <data name="Settings_WorkspaceHint" xml:space="preserve"><value>The folder can be local, in OneDrive/Dropbox or on a mounted SMB share. ContractTracker works on a local copy, writes every change back immediately and tells you if the workspace is open on another computer or was changed there.</value></data>
   <data name="Settings_WorkspaceTitle" xml:space="preserve"><value>Encrypted workspace</value></data>
   <data name="Span_Days" xml:space="preserve"><value>{0} days</value></data>
   <data name="Span_Months" xml:space="preserve"><value>{0} months</value></data>
@@ -258,10 +303,15 @@
   <data name="Span_OneMonth" xml:space="preserve"><value>1 month</value></data>
   <data name="Span_OneYear" xml:space="preserve"><value>1 year</value></data>
   <data name="Span_Years" xml:space="preserve"><value>{0} years</value></data>
+  <data name="Status_AdditionalRemoved" xml:space="preserve"><value>Additional location removed; existing copies there are kept.</value></data>
   <data name="Status_AlreadyOpenDirty" xml:space="preserve"><value>This contract is already open and has unsaved changes.</value></data>
+  <data name="Status_BackupCreated" xml:space="preserve"><value>Backup created and verified ({0}).</value></data>
   <data name="Status_CalendarExported" xml:space="preserve"><value>{0} deadline(s) exported. The file can be imported into Outlook or Apple Calendar.</value></data>
   <data name="Status_CategoryCreated" xml:space="preserve"><value>Category “{0}” created.</value></data>
   <data name="Status_CategoryDeleted" xml:space="preserve"><value>Category “{0}” deleted and removed from all contracts.</value></data>
+  <data name="Status_ConflictKeptMine" xml:space="preserve"><value>Your version was saved. The previous workspace version is kept as a conflict copy in {0}.</value></data>
+  <data name="Status_ConflictKeptWorkspace" xml:space="preserve"><value>Workspace version applied. Your change is kept as a conflict copy in {0}.</value></data>
+  <data name="Status_ConflictPending" xml:space="preserve"><value>Conflict still open: changes are only possible again after you decide.</value></data>
   <data name="Status_ContractIncomplete" xml:space="preserve"><value>The contract has not been fully entered yet.</value></data>
   <data name="Status_ContractNotFound" xml:space="preserve"><value>The contract was not found.</value></data>
   <data name="Status_Discarded" xml:space="preserve"><value>Changes discarded.</value></data>
@@ -282,7 +332,12 @@
   <data name="Status_NoContractDeadline" xml:space="preserve"><value>There is no confirmed notice deadline for this contract.</value></data>
   <data name="Status_NotSaved" xml:space="preserve"><value>Not saved: {0}</value></data>
   <data name="Status_NumberFormatChanged" xml:space="preserve"><value>Number format changed to {0}.</value></data>
+  <data name="Status_OpenCancelled" xml:space="preserve"><value>Opening cancelled.</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Ready.</value></data>
+  <data name="Status_Restored" xml:space="preserve"><value>Restored to {0} (contracts: {1}, attachments: {2}). To check it, lock and open this folder.</value></data>
+  <data name="Status_RestoredMissing" xml:space="preserve"><value>Restored to {0} (contracts: {1}, attachments: {2}; {3} attachments were missing in the source). To check it, lock and open this folder.</value></data>
+  <data name="Status_RetentionInvalid" xml:space="preserve"><value>Please enter whole numbers: count 1–365, days 1–3650.</value></data>
+  <data name="Status_RetentionSaved" xml:space="preserve"><value>Retention saved: at most {0} backups, at most {1} days.</value></data>
   <data name="Status_SaveBeforeAttach" xml:space="preserve"><value>Please save the contract before attaching files.</value></data>
   <data name="Status_SaveBeforeCalendar" xml:space="preserve"><value>Please save first so that the calendar entry matches the saved contract.</value></data>
   <data name="Status_Saved" xml:space="preserve"><value>“{0}” saved.</value></data>
@@ -330,6 +385,8 @@
   <data name="Warranty_OneOpenSuffix" xml:space="preserve"><value> · 1 open warranty case</value></data>
   <data name="Warranty_OpenCases" xml:space="preserve"><value>⚠ {0} open warranty cases</value></data>
   <data name="Warranty_OpenSuffix" xml:space="preserve"><value> · {0} open warranty cases</value></data>
+  <data name="Workspace_LastSaved" xml:space="preserve"><value>Last saved: {0}</value></data>
   <data name="Workspace_Locked" xml:space="preserve"><value>Locked</value></data>
   <data name="Workspace_Unlocked" xml:space="preserve"><value>Unlocked · schema {0} · {1}</value></data>
+  <data name="Workspace_UnlockedReadOnly" xml:space="preserve"><value>Read-only · schema {0} · {1}</value></data>
 </root>

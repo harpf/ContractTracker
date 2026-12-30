@@ -12,7 +12,7 @@ public sealed class SqliteAttachmentStoreTests : IAsyncLifetime
     private const string Marker = "ERFUNDENER-ANHANG-KLARTEXT-7c1e";
 
     private readonly string _root = Path.Combine(Path.GetTempPath(), "ContractTracker.Tests", Guid.NewGuid().ToString("N"));
-    private readonly SqlCipherWorkspaceDatabase _database = new(TimeProvider.System, "ERFUNDENER-RECHNER");
+    private readonly SqlCipherWorkspaceDatabase _database = TestWorkspace.NewDatabase();
     private IWorkspaceSession _session = null!;
     private Contract _contract = null!;
 

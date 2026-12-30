@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ContractTracker.Application.Calendar;
@@ -88,7 +89,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial string WorkspaceState { get; set; } = DesktopTexts.Get("Workspace_Locked");
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsLocked))]
+    [NotifyPropertyChangedFor(nameof(IsLocked), nameof(CanEdit))]
     public partial bool IsUnlocked { get; set; }
 
     public bool IsLocked => !IsUnlocked;
@@ -165,6 +166,7 @@ public partial class MainViewModel : ViewModelBase
             SelectedNumberFormat = NumberFormatOptions.First(option => option.Value == settings.NumberFormat);
             SelectedLanguage = LanguageOptions.First(option => option.Value == TextCulture.Language);
             WorkspacePath = settings.LastWorkspacePath ?? string.Empty;
+            AdditionalBackupPath = settings.AdditionalBackupPath ?? string.Empty;
             StatusMessage = DesktopTexts.Get("Status_SettingsLoaded");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -262,9 +264,16 @@ public partial class MainViewModel : ViewModelBase
     {
         if (_session is not null)
         {
+            _session.StateChanged -= OnSessionStateChanged;
             await _session.DisposeAsync();
             _session = null;
         }
+
+        IsReadOnly = false;
+        HasConflict = false;
+        WorkspaceNotice = string.Empty;
+        LastSavedText = string.Empty;
+        Backups.Clear();
     }
 
     [RelayCommand]
@@ -318,7 +327,8 @@ public partial class MainViewModel : ViewModelBase
             _isRefreshingLanguage = false;
         }
 
-        WorkspaceState = DescribeWorkspaceState();
+        RefreshWorkspaceStatus();
+        _ = RefreshBackupsAsync();
         UpdateStatus = UpdateText(_lastUpdate);
         AppVersionText = DesktopTexts.Format("App_Version", AppVersion.Current);
         OnPropertyChanged(nameof(NumberFormatPreview));
@@ -347,7 +357,10 @@ public partial class MainViewModel : ViewModelBase
 
     private string DescribeWorkspaceState() =>
         IsUnlocked && _session is not null
-            ? DesktopTexts.Format("Workspace_Unlocked", _session.Info.SchemaVersion, _session.Info.EncryptionProvider)
+            ? DesktopTexts.Format(
+                _session.IsReadOnly ? "Workspace_UnlockedReadOnly" : "Workspace_Unlocked",
+                _session.Info.SchemaVersion,
+                _session.Info.EncryptionProvider)
             : DesktopTexts.Get("Workspace_Locked");
 
     private static string UpdateText(UpdateCheckResult? result) => result?.State switch
@@ -447,7 +460,43 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task OpenWorkspaceAsync()
     {
-        await RunWorkspaceOperationAsync(() => _workspaceDatabase.OpenAsync(WorkspacePath, WorkspacePassword));
+        await RunWorkspaceOperationAsync(async () =>
+        {
+            try
+            {
+                return await _workspaceDatabase.OpenAsync(WorkspacePath, WorkspacePassword);
+            }
+            catch (WorkspaceInUseException exception)
+            {
+                var mode = await AskOpenModeAsync(exception.Usage) ?? throw new OperationCanceledException();
+                return await _workspaceDatabase.OpenAsync(WorkspacePath, WorkspacePassword, mode);
+            }
+        });
+    }
+
+    /// <summary>Belegter Arbeitsbereich: nur lesend öffnen oder – bei veralteter Meldung – nach Warnung übernehmen.</summary>
+    private async Task<WorkspaceOpenMode?> AskOpenModeAsync(WorkspaceUsage usage)
+    {
+        var when = usage.RenewedUtc.ToLocalTime().ToString("g", TextCulture.Current);
+        if (usage.IsStale)
+        {
+            return await _dialogs.ChooseAsync(
+                    DesktopTexts.Get("Open_StaleTitle"),
+                    DesktopTexts.Format("Open_StaleMessage", usage.ComputerName, when),
+                    [DesktopTexts.Get("Open_ReadOnly"), DesktopTexts.Get("Open_TakeOver")]) switch
+            {
+                0 => WorkspaceOpenMode.ReadOnly,
+                1 => WorkspaceOpenMode.TakeOver,
+                _ => null,
+            };
+        }
+
+        return await _dialogs.ChooseAsync(
+                DesktopTexts.Get("Open_InUseTitle"),
+                DesktopTexts.Format("Open_InUseMessage", usage.ComputerName, when),
+                [DesktopTexts.Get("Open_ReadOnly")]) == 0
+            ? WorkspaceOpenMode.ReadOnly
+            : null;
     }
 
     [RelayCommand]
@@ -511,10 +560,17 @@ public partial class MainViewModel : ViewModelBase
         {
             StatusMessage = DesktopTexts.Format("Status_NotSaved", exception.Message);
         }
+        catch (WorkspaceConflictException exception)
+        {
+            // Lokal gespeichert, nur nicht zurückgeschrieben; die Entscheidung folgt sofort.
+            StatusMessage = exception.Message;
+        }
         catch (WorkspaceException exception)
         {
             StatusMessage = DesktopTexts.Format("Status_NotSaved", exception.Message);
         }
+
+        await CheckConflictAsync();
     }
 
     [RelayCommand]
@@ -716,6 +772,7 @@ public partial class MainViewModel : ViewModelBase
         StatusMessage = errors.Count == 0
             ? DesktopTexts.Format("Status_FilesAttached", added)
             : DesktopTexts.Format("Status_FilesAttachedPartly", added, string.Join(" ", errors));
+        await CheckConflictAsync();
     }
 
     [RelayCommand]
@@ -820,6 +877,8 @@ public partial class MainViewModel : ViewModelBase
         {
             StatusMessage = exception.Message;
         }
+
+        await CheckConflictAsync();
     }
 
     private async Task RefreshEditorAfterAttachmentChangeAsync(ContractEditorViewModel editor)
@@ -847,6 +906,292 @@ public partial class MainViewModel : ViewModelBase
         return candidate;
     }
 
+    // Konfliktschutz: Zustand der Sitzung (lesend, Konflikt) für Banner und Schaltflächen.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEdit))]
+    public partial bool IsReadOnly { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEdit))]
+    public partial bool HasConflict { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWorkspaceNotice))]
+    public partial string WorkspaceNotice { get; set; } = string.Empty;
+
+    public bool HasWorkspaceNotice => WorkspaceNotice.Length > 0;
+
+    /// <summary>Schreibende Aktionen nur, wenn entsperrt, nicht lesend und ohne offenen Konflikt.</summary>
+    public bool CanEdit => IsUnlocked && !IsReadOnly && !HasConflict;
+
+    [ObservableProperty] public partial string LastSavedText { get; set; } = string.Empty;
+
+    private void OnSessionStateChanged(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            RefreshWorkspaceStatus();
+            if (IsReadOnly)
+            {
+                StatusMessage = WorkspaceNotice;
+            }
+        });
+
+    private void RefreshWorkspaceStatus()
+    {
+        var session = _session;
+        IsReadOnly = session?.IsReadOnly == true;
+        HasConflict = session?.HasConflict == true;
+        WorkspaceState = DescribeWorkspaceState();
+        LastSavedText = session?.LastSavedUtc is { } saved
+            ? DesktopTexts.Format("Workspace_LastSaved", saved.ToLocalTime().ToString("t", TextCulture.Current))
+            : string.Empty;
+
+        var other = session?.OtherUsage;
+        var when = other?.RenewedUtc.ToLocalTime().ToString("g", TextCulture.Current);
+        WorkspaceNotice = session switch
+        {
+            null => string.Empty,
+            { HasConflict: true } => DesktopTexts.Get("Notice_Conflict"),
+            { ReadOnlyReason: ReadOnlyReason.InUseElsewhere } when other is not null => DesktopTexts.Format("Notice_InUseElsewhere", other.ComputerName, when),
+            { ReadOnlyReason: ReadOnlyReason.InUseElsewhere } => DesktopTexts.Get("Notice_ReadOnlyChosen"),
+            { ReadOnlyReason: ReadOnlyReason.OlderThanKnown } => DesktopTexts.Get("Notice_OlderThanKnown"),
+            { ReadOnlyReason: ReadOnlyReason.UsageLost } when other is not null => DesktopTexts.Format("Notice_UsageLost", other.ComputerName),
+            { ReadOnlyReason: ReadOnlyReason.UsageLost } => DesktopTexts.Get("Notice_UsageLostUnknown"),
+            _ => string.Empty,
+        };
+    }
+
+    /// <summary>Nach jeder schreibenden Aktion: Ist ein Konflikt entstanden, entscheiden lassen.</summary>
+    private async Task CheckConflictAsync()
+    {
+        RefreshWorkspaceStatus();
+        if (_session is not { HasConflict: true } session)
+        {
+            return;
+        }
+
+        var choice = await _dialogs.ChooseAsync(
+            DesktopTexts.Get("Conflict_Title"),
+            DesktopTexts.Get("Conflict_Message"),
+            [DesktopTexts.Get("Conflict_KeepWorkspace"), DesktopTexts.Get("Conflict_KeepMine")]);
+        if (choice is null)
+        {
+            StatusMessage = DesktopTexts.Get("Status_ConflictPending");
+            return;
+        }
+
+        try
+        {
+            var keepWorkspace = choice == 0;
+            var copy = await session.ResolveConflictAsync(keepWorkspace ? ConflictChoice.KeepWorkspace : ConflictChoice.KeepMine);
+            StatusMessage = DesktopTexts.Format(keepWorkspace ? "Status_ConflictKeptWorkspace" : "Status_ConflictKeptMine", copy);
+        }
+        catch (WorkspaceException exception)
+        {
+            StatusMessage = exception.Message;
+        }
+
+        // Die Maske zeigt danach den gültigen Stand.
+        var openId = Editor?.ContractId;
+        Editor = null;
+        await ReloadContractsAsync();
+        if (openId is { } id && _contracts.FirstOrDefault(contract => contract.Id == id) is { } stored)
+        {
+            await OpenEditorAsync(stored, isNew: false);
+        }
+
+        RefreshWorkspaceStatus();
+        await RefreshBackupsAsync();
+    }
+
+    [RelayCommand]
+    private Task ResolveConflictAsync() => CheckConflictAsync();
+
+    // Sicherungen
+    public ObservableCollection<BackupRowViewModel> Backups { get; } = [];
+
+    [ObservableProperty] public partial decimal? BackupKeepCount { get; set; } = BackupRetention.Default.KeepCount;
+    [ObservableProperty] public partial decimal? BackupKeepDays { get; set; } = BackupRetention.Default.KeepDays;
+    [ObservableProperty] public partial string BackupStatusText { get; set; } = string.Empty;
+    [ObservableProperty] public partial string BackupErrorText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAdditionalBackupPath))]
+    public partial string AdditionalBackupPath { get; set; } = string.Empty;
+
+    public bool HasAdditionalBackupPath => AdditionalBackupPath.Length > 0;
+
+    [ObservableProperty] public partial string AdditionalBackupStatusText { get; set; } = string.Empty;
+
+    private async Task RefreshBackupsAsync()
+    {
+        Backups.Clear();
+        if (_session is not { } session)
+        {
+            return;
+        }
+
+        try
+        {
+            var retention = await session.Backups.GetRetentionAsync();
+            BackupKeepCount = retention.KeepCount;
+            BackupKeepDays = retention.KeepDays;
+            var list = await session.Backups.ListAsync();
+            foreach (var backup in list)
+            {
+                Backups.Add(new BackupRowViewModel(backup, RestoreBackupAsync));
+            }
+
+            var latest = list.FirstOrDefault(backup => !backup.IsAdditionalLocation);
+            BackupStatusText = latest is null
+                ? DesktopTexts.Get("Backup_None")
+                : DesktopTexts.Format("Backup_Last", BackupRowViewModel.FormatTime(latest.CreatedUtc), BackupRowViewModel.ReasonText(latest.Reason));
+        }
+        catch (Exception exception) when (exception is WorkspaceException or IOException or UnauthorizedAccessException)
+        {
+            BackupStatusText = exception.Message;
+        }
+
+        BackupErrorText = session.Backups.LastAutomaticError is { } error
+            ? DesktopTexts.Format("Backup_AutomaticError", error)
+            : string.Empty;
+        var status = session.Backups.AdditionalStatus;
+        AdditionalBackupStatusText = !HasAdditionalBackupPath ? DesktopTexts.Get("Backup_AdditionalNone")
+            : status.LastError is { } additionalError ? "⚠ " + additionalError
+            : status.LastSuccessUtc is { } success ? DesktopTexts.Format("Backup_AdditionalSuccess", BackupRowViewModel.FormatTime(success))
+            : DesktopTexts.Get("Backup_AdditionalPending");
+    }
+
+    [RelayCommand]
+    private async Task BackupNowAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var backup = await _session.Backups.CreateAsync(BackupReason.Manual);
+            StatusMessage = DesktopTexts.Format("Status_BackupCreated", BackupRowViewModel.FormatTime(backup.CreatedUtc));
+        }
+        catch (Exception exception) when (exception is WorkspaceException or IOException or UnauthorizedAccessException)
+        {
+            StatusMessage = exception.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        await RefreshBackupsAsync();
+    }
+
+    [RelayCommand]
+    private async Task SaveBackupRetentionAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        var retention = BackupKeepCount is { } count && BackupKeepDays is { } days
+            && count == decimal.Truncate(count) && days == decimal.Truncate(days)
+            && count is >= BackupRetention.MinCount and <= BackupRetention.MaxCount
+            && days is >= BackupRetention.MinDays and <= BackupRetention.MaxDays
+            ? new BackupRetention((int)count, (int)days)
+            : null;
+        if (retention is null)
+        {
+            StatusMessage = DesktopTexts.Get("Status_RetentionInvalid");
+            return;
+        }
+
+        try
+        {
+            await _session.Backups.SaveRetentionAsync(retention);
+            StatusMessage = DesktopTexts.Format("Status_RetentionSaved", retention.KeepCount, retention.KeepDays);
+        }
+        catch (WorkspaceException exception)
+        {
+            StatusMessage = exception.Message;
+        }
+
+        await CheckConflictAsync();
+        await RefreshBackupsAsync();
+    }
+
+    [RelayCommand]
+    private async Task PickAdditionalBackupFolderAsync()
+    {
+        var folder = await _dialogs.PickFolderAsync(DesktopTexts.Get("Picker_AdditionalBackup"));
+        if (folder is null)
+        {
+            return;
+        }
+
+        AdditionalBackupPath = folder;
+        await SaveDeviceSettingsAsync();
+        if (_session is not null)
+        {
+            _session.Backups.AdditionalLocation = folder;
+            if (CanEdit)
+            {
+                // Sofort eine Sicherung dorthin: prüft Erreichbarkeit und Schreibbarkeit.
+                await BackupNowAsync();
+                return;
+            }
+        }
+
+        await RefreshBackupsAsync();
+    }
+
+    [RelayCommand]
+    private async Task RemoveAdditionalBackupFolderAsync()
+    {
+        AdditionalBackupPath = string.Empty;
+        if (_session is not null)
+        {
+            _session.Backups.AdditionalLocation = null;
+        }
+
+        await SaveDeviceSettingsAsync();
+        StatusMessage = DesktopTexts.Get("Status_AdditionalRemoved");
+        await RefreshBackupsAsync();
+    }
+
+    private async Task RestoreBackupAsync(BackupRowViewModel row)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        var folder = await _dialogs.PickFolderAsync(DesktopTexts.Get("Picker_RestoreFolder"));
+        if (folder is null)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var result = await _session.Backups.RestoreAsync(row.Backup, folder);
+            StatusMessage = result.MissingAttachmentCount == 0
+                ? DesktopTexts.Format("Status_Restored", result.WorkspacePath, result.ContractCount, result.AttachmentCount)
+                : DesktopTexts.Format("Status_RestoredMissing", result.WorkspacePath, result.ContractCount, result.AttachmentCount, result.MissingAttachmentCount);
+        }
+        catch (Exception exception) when (exception is WorkspaceException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            StatusMessage = exception.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     private async Task RunWorkspaceOperationAsync(Func<Task<IWorkspaceSession>> operation)
     {
         if (IsBusy)
@@ -861,12 +1206,19 @@ public partial class MainViewModel : ViewModelBase
             IsUnlocked = false;
 
             _session = await operation();
+            _session.StateChanged += OnSessionStateChanged;
+            _session.Backups.AdditionalLocation = string.IsNullOrWhiteSpace(AdditionalBackupPath) ? null : AdditionalBackupPath;
             IsUnlocked = true;
-            WorkspaceState = DescribeWorkspaceState();
+            RefreshWorkspaceStatus();
             await ReloadContractsAsync();
-            StatusMessage = DesktopTexts.Get("Status_WorkspaceReady");
+            await RefreshBackupsAsync();
+            StatusMessage = _session.IsReadOnly ? WorkspaceNotice : DesktopTexts.Get("Status_WorkspaceReady");
             CurrentPage = AppPage.Overview;
             await SaveDeviceSettingsAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = DesktopTexts.Get("Status_OpenCancelled");
         }
         catch (ArgumentException exception)
         {
@@ -993,6 +1345,8 @@ public partial class MainViewModel : ViewModelBase
         {
             StatusMessage = exception.Message;
         }
+
+        await CheckConflictAsync();
     }
 
     private async Task DeleteCategoryAsync(BadgeViewModel badge)
@@ -1020,6 +1374,8 @@ public partial class MainViewModel : ViewModelBase
         {
             StatusMessage = exception.Message;
         }
+
+        await CheckConflictAsync();
     }
 
     private async Task ReloadAfterCategoryChangeAsync()
@@ -1242,7 +1598,8 @@ public partial class MainViewModel : ViewModelBase
     {
         try
         {
-            await _deviceSettingsStore.SaveAsync(new DeviceSettings(CurrentNumberFormat, WorkspacePath, SelectedLanguage.Value));
+            await _deviceSettingsStore.SaveAsync(new DeviceSettings(CurrentNumberFormat, WorkspacePath, SelectedLanguage.Value,
+                string.IsNullOrWhiteSpace(AdditionalBackupPath) ? null : AdditionalBackupPath));
         }
         catch (IOException)
         {

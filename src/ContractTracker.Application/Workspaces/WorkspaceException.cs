@@ -36,3 +36,39 @@ public sealed class WorkspaceAuthenticationException : WorkspaceException
     {
     }
 }
+
+/// <summary>Ein anderer Computer oder eine andere Instanz nutzt den Arbeitsbereich.</summary>
+public sealed class WorkspaceInUseException : WorkspaceException
+{
+    public WorkspaceInUseException(WorkspaceUsage usage)
+        : base(ApplicationTexts.Format(
+            usage.IsStale ? "Workspace.Error.InUseStale" : "Workspace.Error.InUse",
+            usage.ComputerName,
+            usage.RenewedUtc.ToLocalTime().ToString("g", Domain.Localization.TextCulture.Current)))
+    {
+        Usage = usage;
+    }
+
+    public WorkspaceUsage Usage { get; }
+}
+
+/// <summary>Schreiben ist in dieser Sitzung nicht erlaubt.</summary>
+public sealed class WorkspaceReadOnlyException : WorkspaceException
+{
+    public WorkspaceReadOnlyException()
+        : base(ApplicationTexts.Get("Workspace.Error.ReadOnly"))
+    {
+    }
+}
+
+/// <summary>
+/// Die Änderung ist lokal gespeichert, aber der Arbeitsbereich wurde inzwischen anderswo
+/// geändert. Nichts wurde überschrieben; mit <see cref="IWorkspaceSession.ResolveConflictAsync"/> entscheiden.
+/// </summary>
+public sealed class WorkspaceConflictException : WorkspaceException
+{
+    public WorkspaceConflictException()
+        : base(ApplicationTexts.Get("Workspace.Error.Conflict"))
+    {
+    }
+}

@@ -68,6 +68,7 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
             throw new ContractValidationException(errors);
         }
 
+        _gate.EnsureWritable();
         await RunAsync(async () =>
         {
             var nowUtc = _timeProvider.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
@@ -165,6 +166,7 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
     {
         ArgumentNullException.ThrowIfNull(category);
 
+        _gate.EnsureWritable();
         await RunAsync(async () =>
         {
             await using (var duplicate = _connection.CreateCommand())
@@ -194,6 +196,7 @@ internal sealed class SqliteContractRepository : IContractRepository, ICategoryR
 
     async Task ICategoryRepository.DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
+        _gate.EnsureWritable();
         await RunAsync(async () =>
         {
             await using var command = _connection.CreateCommand();

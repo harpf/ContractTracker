@@ -7,7 +7,8 @@ namespace ContractTracker.Infrastructure.Workspaces;
 
 public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
 {
-    private const string DatabaseFileName = "contracttracker.db";
+    private const string DatabaseFileName = WorkspaceCoordinator.DatabaseFileName;
+    private const string WorkingCopyFolderName = "Arbeitskopien";
     private const int MinimumPasswordLength = 12;
 
     // Wartezeit bei gesperrter Datei. Der Standard von 30 Sekunden wirkt in der
@@ -17,6 +18,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
     // Primäre SQLite-Fehlercodes, siehe https://sqlite.org/rescode.html
     private const int SqliteBusy = 5;
     private const int SqliteLocked = 6;
+    private const int SqliteReadOnly = 8;
     private const int SqliteCantOpen = 14;
     private const int SqliteNotADatabase = 26;
 
@@ -25,16 +27,27 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
 
     private readonly TimeProvider _timeProvider;
     private readonly string _computerName;
+    private readonly string _workingCopyRoot;
+    private readonly LocalWorkspaceState _localState;
 
     public SqlCipherWorkspaceDatabase()
         : this(TimeProvider.System, Environment.MachineName)
     {
     }
 
-    public SqlCipherWorkspaceDatabase(TimeProvider timeProvider, string computerName)
+    /// <param name="localDataRoot">
+    /// Lokaler, nicht synchronisierter Ordner für Arbeitskopien und den zuletzt bekannten
+    /// Datenstand; Standard ist <c>%LocalAppData%\ContractTracker</c>.
+    /// </param>
+    public SqlCipherWorkspaceDatabase(TimeProvider timeProvider, string computerName, string? localDataRoot = null)
     {
         _timeProvider = timeProvider;
         _computerName = computerName;
+        var root = localDataRoot ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ContractTracker");
+        _workingCopyRoot = Path.Combine(root, WorkingCopyFolderName);
+        _localState = new LocalWorkspaceState(root);
     }
 
     public async Task<IWorkspaceSession> CreateAsync(
@@ -79,12 +92,13 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
             }
         }
 
-        return await OpenSessionAsync(workspacePath, password, cancellationToken);
+        return await OpenSessionAsync(workspacePath, password, WorkspaceOpenMode.Normal, cancellationToken);
     }
 
     public async Task<IWorkspaceSession> OpenAsync(
         string workspacePath,
         string password,
+        WorkspaceOpenMode mode = WorkspaceOpenMode.Normal,
         CancellationToken cancellationToken = default)
     {
         var databasePath = GetDatabasePath(workspacePath);
@@ -95,7 +109,29 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
             throw new FileNotFoundException(InfrastructureTexts.Get("Workspace.Error.NotFound"), databasePath);
         }
 
-        return await OpenSessionAsync(workspacePath, password, cancellationToken);
+        return await OpenSessionAsync(workspacePath, password, mode, cancellationToken);
+    }
+
+    /// <summary>
+    /// Entfernt Arbeitskopien, die nach einem Absturz liegen geblieben sind. Sie sind
+    /// verschlüsselt; gelöscht wird erst nach sieben Tagen, damit eine laufende zweite
+    /// Instanz nie ihre Kopie verliert.
+    /// </summary>
+    public void CleanupStaleWorkingCopies()
+    {
+        if (!Directory.Exists(_workingCopyRoot))
+        {
+            return;
+        }
+
+        var limit = _timeProvider.GetUtcNow().UtcDateTime - TimeSpan.FromDays(7);
+        foreach (var file in Directory.EnumerateFiles(_workingCopyRoot, "*.db"))
+        {
+            if (File.GetLastWriteTimeUtc(file) < limit)
+            {
+                WorkspaceCoordinator.TryDelete(file);
+            }
+        }
     }
 
     /// <summary>
@@ -104,15 +140,59 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
     /// </summary>
     public static void CleanupTemporaryFiles() => Contracts.SqliteAttachmentStore.CleanupViewingRoot();
 
+    /// <summary>Direkte Verbindung zur kanonischen Datei; nur für Tests und Diagnose.</summary>
     internal static SqliteConnection OpenConnection(string workspacePath, string password) =>
         CreateConnection(GetDatabasePath(workspacePath), password);
 
     private async Task<IWorkspaceSession> OpenSessionAsync(
         string workspacePath,
         string password,
+        WorkspaceOpenMode mode,
         CancellationToken cancellationToken)
     {
-        var connection = OpenConnection(workspacePath, password);
+        var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(workspacePath));
+        var canonicalPath = GetDatabasePath(fullPath);
+        var now = _timeProvider.GetUtcNow();
+        var sessionId = Guid.NewGuid();
+
+        // 1. Nutzungsmeldung: eine fremde Meldung verhindert das normale Öffnen.
+        var existing = WorkspaceLock.Read(fullPath);
+        var readOnly = mode == WorkspaceOpenMode.ReadOnly ? ReadOnlyReason.InUseElsewhere : ReadOnlyReason.None;
+        if (readOnly == ReadOnlyReason.None && existing is not null
+            && (mode == WorkspaceOpenMode.Normal || !existing.IsStale(now, _computerName)))
+        {
+            throw new WorkspaceInUseException(existing.ToUsage(now, _computerName));
+        }
+
+        var lockWritten = false;
+        if (readOnly == ReadOnlyReason.None)
+        {
+            new WorkspaceLock(_computerName, sessionId, now, now, Environment.ProcessId).Write(fullPath);
+            lockWritten = true;
+        }
+
+        // 2. Lokale Arbeitskopie; die kanonische Datei wird nie direkt geöffnet.
+        Directory.CreateDirectory(_workingCopyRoot);
+        var workingCopy = Path.Combine(_workingCopyRoot, sessionId.ToString("N") + ".db");
+        string expectedHash;
+        try
+        {
+            File.Copy(canonicalPath, workingCopy);
+            expectedHash = WorkspaceCoordinator.HashFile(workingCopy);
+        }
+        catch (IOException exception)
+        {
+            // Unter Windows z. B., wenn eine ältere App-Version die Datei noch exklusiv offen hält.
+            WorkspaceCoordinator.TryDelete(workingCopy);
+            if (lockWritten)
+            {
+                WorkspaceLock.DeleteIfOwned(fullPath, sessionId);
+            }
+
+            throw new WorkspaceException(InfrastructureTexts.Get("Workspace.Error.Locked"), exception);
+        }
+
+        var connection = CreateConnection(workingCopy, password);
         try
         {
             await connection.OpenAsync(cancellationToken);
@@ -126,23 +206,47 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
                     : InfrastructureTexts.Format("Workspace.Error.NewerSchema", schemaVersion, SchemaMigrations.CurrentVersion));
             }
 
-            await SchemaMigrations.MigrateAsync(connection, schemaVersion, _timeProvider, cancellationToken);
+            // 3. Integrität der Kopie.
+            await using (var check = connection.CreateCommand())
+            {
+                check.CommandText = "PRAGMA quick_check;";
+                if (!string.Equals(Convert.ToString(await check.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture), "ok", StringComparison.Ordinal))
+                {
+                    throw new WorkspaceException(InfrastructureTexts.Get("Workspace.Error.Integrity"));
+                }
+            }
 
-            var info = new WorkspaceInfo(
-                Path.GetFullPath(workspacePath),
-                SchemaMigrations.CurrentVersion,
-                $"SQLCipher {cipherVersion}");
+            // 4. Älter als der zuletzt hier bekannte Stand: vermutlich noch nicht fertig synchronisiert.
+            var dataVersion = await WorkspaceCoordinator.ReadDataVersionAsync(connection);
+            if (readOnly == ReadOnlyReason.None && _localState.KnownDataVersion(fullPath) is { } known && dataVersion < known)
+            {
+                readOnly = ReadOnlyReason.OlderThanKnown;
+                WorkspaceLock.DeleteIfOwned(fullPath, sessionId);
+                lockWritten = false;
+            }
 
-            return new SqlCipherWorkspaceSession(connection, info, _timeProvider, _computerName);
+            var info = new WorkspaceInfo(fullPath, SchemaMigrations.CurrentVersion, $"SQLCipher {cipherVersion}");
+            var coordinator = new WorkspaceCoordinator(
+                connection, fullPath, workingCopy, expectedHash, sessionId, _timeProvider, _computerName, _localState);
+            var session = new SqlCipherWorkspaceSession(connection, info, coordinator, _timeProvider, _computerName, _localState);
+            await session.InitializeAsync(schemaVersion, readOnly, readOnly == ReadOnlyReason.InUseElsewhere ? existing?.ToUsage(now, _computerName) : null, cancellationToken);
+            return session;
         }
-        catch (SqliteException exception)
+        catch (Exception exception)
         {
             await connection.DisposeAsync();
-            throw MapSqliteException(exception);
-        }
-        catch
-        {
-            await connection.DisposeAsync();
+            SqliteConnection.ClearPool(connection);
+            WorkspaceCoordinator.TryDelete(workingCopy);
+            if (lockWritten)
+            {
+                WorkspaceLock.DeleteIfOwned(fullPath, sessionId);
+            }
+
+            if (exception is SqliteException sqlite)
+            {
+                throw MapSqliteException(sqlite);
+            }
+
             throw;
         }
     }
@@ -156,6 +260,7 @@ public sealed class SqlCipherWorkspaceDatabase : IWorkspaceDatabase
         exception.SqliteErrorCode switch
         {
             SqliteNotADatabase => new WorkspaceAuthenticationException(exception),
+            SqliteReadOnly => new WorkspaceReadOnlyException(),
             SqliteBusy or SqliteLocked => new WorkspaceException(
                 InfrastructureTexts.Get("Workspace.Error.Locked"),
                 exception),

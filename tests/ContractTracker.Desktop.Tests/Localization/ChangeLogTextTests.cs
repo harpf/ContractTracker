@@ -17,7 +17,7 @@ public sealed class ChangeLogTextTests : LanguageTestBase, IAsyncLifetime
     private const string Password = "correct horse battery staple";
 
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "ContractTracker.Tests", Guid.NewGuid().ToString("N"));
-    private readonly SqlCipherWorkspaceDatabase _database = new(TimeProvider.System, "ERFUNDENER-RECHNER");
+    private readonly SqlCipherWorkspaceDatabase _database = new(TimeProvider.System, "ERFUNDENER-RECHNER", Path.Combine(Path.GetTempPath(), "ContractTracker.Tests", "lokal-desktop-" + Environment.ProcessId));
     private IWorkspaceSession _session = null!;
 
     public async Task InitializeAsync() => _session = await _database.CreateAsync(_directory, Password);

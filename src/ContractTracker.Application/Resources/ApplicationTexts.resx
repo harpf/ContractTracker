@@ -9,4 +9,8 @@
   <data name="Calendar.Summary" xml:space="preserve"><value>Kündigungstermin: {0}</value></data>
   <data name="Timeline.WithoutCategory" xml:space="preserve"><value>Ohne Kategorie</value></data>
   <data name="Workspace.Error.Authentication" xml:space="preserve"><value>Der Arbeitsbereich konnte nicht entsperrt werden. Passwort oder Datei sind ungültig.</value></data>
+  <data name="Workspace.Error.Conflict" xml:space="preserve"><value>Der Arbeitsbereich wurde inzwischen auf einem anderen Computer geändert. Deine Änderung ist nur lokal gespeichert; es wurde nichts überschrieben.</value></data>
+  <data name="Workspace.Error.InUse" xml:space="preserve"><value>Der Arbeitsbereich wird gerade auf „{0}" genutzt (zuletzt gemeldet {1}).</value></data>
+  <data name="Workspace.Error.InUseStale" xml:space="preserve"><value>Die letzte Nutzungsmeldung stammt von „{0}" ({1}) und ist veraltet – vielleicht wurde ContractTracker dort nicht sauber beendet.</value></data>
+  <data name="Workspace.Error.ReadOnly" xml:space="preserve"><value>Der Arbeitsbereich ist nur lesend geöffnet; Änderungen sind nicht möglich.</value></data>
 </root>

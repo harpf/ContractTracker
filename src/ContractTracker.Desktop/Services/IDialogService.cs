@@ -27,4 +27,10 @@ public interface IDialogService
     /// Klick auf <paramref name="confirmText"/> liefert <c>true</c>.
     /// </summary>
     Task<bool> ConfirmAsync(string title, string message, string confirmText);
+
+    /// <summary>
+    /// Bietet mehrere Antworten an; liefert den Index der gewählten oder <c>null</c> bei
+    /// Abbruch. Vorausgewählt ist „Abbrechen", die erste Antwort ist hervorgehoben.
+    /// </summary>
+    Task<int?> ChooseAsync(string title, string message, IReadOnlyList<string> options);
 }

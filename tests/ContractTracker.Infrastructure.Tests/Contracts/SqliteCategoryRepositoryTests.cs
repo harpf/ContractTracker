@@ -14,7 +14,7 @@ public sealed class SqliteCategoryRepositoryTests : IAsyncLifetime
         "ContractTracker.Tests",
         Guid.NewGuid().ToString("N"));
 
-    private readonly SqlCipherWorkspaceDatabase _database = new();
+    private readonly SqlCipherWorkspaceDatabase _database = TestWorkspace.NewDatabase();
     private IWorkspaceSession _session = null!;
 
     public async Task InitializeAsync() => _session = await _database.CreateAsync(_directory, Password);

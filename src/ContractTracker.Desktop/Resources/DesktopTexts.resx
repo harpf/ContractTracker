@@ -8,6 +8,32 @@
   <data name="App_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Attachment_Added" xml:space="preserve"><value>{0} · hinzugefügt {1}</value></data>
   <data name="Attachment_Missing" xml:space="preserve"><value>⚠ Datei fehlt im Arbeitsbereich · {0}</value></data>
+  <data name="Backup_AdditionalHint" xml:space="preserve"><value>Zum Beispiel ein USB-Laufwerk oder eine NAS-Freigabe. Er erhält jede Sicherung und eine Kopie der verschlüsselten Anhänge. Gilt nur für diesen Computer.</value></data>
+  <data name="Backup_AdditionalNone" xml:space="preserve"><value>Kein zusätzlicher Speicherort gewählt. Ohne ihn gehen bei Verlust des Arbeitsbereichs auch die Anhänge verloren.</value></data>
+  <data name="Backup_AdditionalPending" xml:space="preserve"><value>Wird bei der nächsten Sicherung verwendet.</value></data>
+  <data name="Backup_AdditionalSuccess" xml:space="preserve"><value>Zuletzt erfolgreich: {0}</value></data>
+  <data name="Backup_AdditionalTitle" xml:space="preserve"><value>Zusätzlicher Speicherort</value></data>
+  <data name="Backup_AutomaticError" xml:space="preserve"><value>⚠ Letzte automatische Sicherung fehlgeschlagen: {0}</value></data>
+  <data name="Backup_ChooseAdditional" xml:space="preserve"><value>Ordner wählen …</value></data>
+  <data name="Backup_Hint" xml:space="preserve"><value>Nach der ersten Änderung eines Tages entsteht automatisch eine verschlüsselte Sicherung im Ordner „Sicherungen" des Arbeitsbereichs. Jede Sicherung wird entschlüsselt geprüft, bevor sie zählt; ältere werden erst danach nach deinen Regeln gelöscht. Die neueste bleibt immer.</value></data>
+  <data name="Backup_KeepCount" xml:space="preserve"><value>Höchstens so viele Sicherungen behalten</value></data>
+  <data name="Backup_KeepDays" xml:space="preserve"><value>Sicherungen so viele Tage behalten</value></data>
+  <data name="Backup_Last" xml:space="preserve"><value>Letzte Sicherung: {0} · {1}</value></data>
+  <data name="Backup_ListTitle" xml:space="preserve"><value>Vorhandene Sicherungen</value></data>
+  <data name="Backup_LocationAdditional" xml:space="preserve"><value>Zusätzlicher Ort</value></data>
+  <data name="Backup_LocationWorkspace" xml:space="preserve"><value>Arbeitsbereich</value></data>
+  <data name="Backup_None" xml:space="preserve"><value>Noch keine Sicherung vorhanden.</value></data>
+  <data name="Backup_Now" xml:space="preserve"><value>Jetzt sichern</value></data>
+  <data name="Backup_Reason_BeforeConflictResolution" xml:space="preserve"><value>Vor Konfliktentscheidung</value></data>
+  <data name="Backup_Reason_BeforeMigration" xml:space="preserve"><value>Vor Datenbank-Update</value></data>
+  <data name="Backup_Reason_Daily" xml:space="preserve"><value>Automatisch</value></data>
+  <data name="Backup_Reason_Manual" xml:space="preserve"><value>Manuell</value></data>
+  <data name="Backup_RemoveAdditional" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Backup_Restore" xml:space="preserve"><value>Wiederherstellen …</value></data>
+  <data name="Backup_RestoreHint" xml:space="preserve"><value>Wiederhergestellt wird immer in einen neuen, leeren Ordner; der laufende Arbeitsbereich bleibt unverändert.</value></data>
+  <data name="Backup_RetentionHint" xml:space="preserve"><value>Gelöscht wird, was älter ist oder über die Anzahl hinausgeht. Gilt für den Arbeitsbereich, also auf allen Computern.</value></data>
+  <data name="Backup_SaveRetention" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="Backup_Title" xml:space="preserve"><value>Sicherungen</value></data>
   <data name="Calendar_FileNameAll" xml:space="preserve"><value>contracttracker-kuendigungstermine</value></data>
   <data name="Calendar_FileNameOne" xml:space="preserve"><value>contracttracker-kuendigungstermin</value></data>
   <data name="Color_Amber" xml:space="preserve"><value>Ocker</value></data>
@@ -49,6 +75,10 @@
   <data name="Confirm_UpdateAction" xml:space="preserve"><value>Installieren und neu starten</value></data>
   <data name="Confirm_UpdateMessage" xml:space="preserve"><value>ContractTracker lädt die neue Version herunter, sperrt den Arbeitsbereich und startet neu. Deine Daten bleiben unverändert.</value></data>
   <data name="Confirm_UpdateTitle" xml:space="preserve"><value>Update installieren?</value></data>
+  <data name="Conflict_KeepMine" xml:space="preserve"><value>Meinen Stand behalten</value></data>
+  <data name="Conflict_KeepWorkspace" xml:space="preserve"><value>Stand des Arbeitsbereichs übernehmen</value></data>
+  <data name="Conflict_Message" xml:space="preserve"><value>Seit du den Arbeitsbereich geöffnet hast, wurde er auf einem anderen Computer geändert. Es wird nichts überschrieben, ohne dass du entscheidest. Der nicht gewählte Stand bleibt als verschlüsselte Konfliktkopie im Ordner „Konflikte" erhalten; vorher wird zusätzlich gesichert.</value></data>
+  <data name="Conflict_Title" xml:space="preserve"><value>Arbeitsbereich wurde anderswo geändert</value></data>
   <data name="Contracts_Counts" xml:space="preserve"><value>{0} aktuell · {1} historisch</value></data>
   <data name="Contracts_Locked" xml:space="preserve"><value>🔒 Bitte zuerst den Arbeitsbereich in den Einstellungen entsperren.</value></data>
   <data name="Contracts_New" xml:space="preserve"><value>＋ Neuer Vertrag</value></data>
@@ -186,8 +216,21 @@
   <data name="Nav_Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Nav_UpdateAvailable" xml:space="preserve"><value>⬆ Update verfügbar</value></data>
   <data name="Nav_Workspace" xml:space="preserve"><value>Arbeitsbereich</value></data>
+  <data name="Notice_Conflict" xml:space="preserve"><value>Konflikt: Der Arbeitsbereich wurde auf einem anderen Computer geändert. Deine letzte Änderung ist nur lokal gespeichert. Bitte entscheiden, welcher Stand gilt.</value></data>
+  <data name="Notice_InUseElsewhere" xml:space="preserve"><value>Nur lesend geöffnet: Der Arbeitsbereich wird auf „{0}" genutzt (zuletzt gemeldet {1}). Änderungen sind erst möglich, wenn er dort gesperrt oder ContractTracker beendet wurde.</value></data>
+  <data name="Notice_OlderThanKnown" xml:space="preserve"><value>Nur lesend geöffnet: Der Stand im Arbeitsbereich ist älter als der zuletzt auf diesem Computer gespeicherte. Vermutlich ist die Synchronisation (OneDrive, Dropbox, NAS) noch nicht abgeschlossen. Bitte kurz warten, sperren und erneut öffnen.</value></data>
+  <data name="Notice_ReadOnlyChosen" xml:space="preserve"><value>Nur lesend geöffnet. Zum Bearbeiten sperren und normal öffnen.</value></data>
+  <data name="Notice_ResolveConflict" xml:space="preserve"><value>Konflikt lösen …</value></data>
+  <data name="Notice_UsageLost" xml:space="preserve"><value>Nur lesend: Der Arbeitsbereich wurde von „{0}" übernommen. Hier sind keine Änderungen mehr möglich; bitte sperren und später erneut öffnen.</value></data>
+  <data name="Notice_UsageLostUnknown" xml:space="preserve"><value>Nur lesend: Der Arbeitsbereich wurde zwischenzeitlich auf einem anderen Computer geändert. Hier sind keine Änderungen mehr möglich; bitte sperren und erneut öffnen.</value></data>
   <data name="NumberFormat_Germany" xml:space="preserve"><value>Deutschland (de-DE)</value></data>
   <data name="NumberFormat_Switzerland" xml:space="preserve"><value>Schweiz (de-CH)</value></data>
+  <data name="Open_InUseMessage" xml:space="preserve"><value>Der Arbeitsbereich ist auf „{0}" geöffnet (zuletzt gemeldet {1}). Gleichzeitiges Bearbeiten auf zwei Computern ist nicht möglich. Du kannst ihn hier nur lesend öffnen oder ihn zuerst dort sperren bzw. ContractTracker dort beenden.</value></data>
+  <data name="Open_InUseTitle" xml:space="preserve"><value>Arbeitsbereich in Benutzung</value></data>
+  <data name="Open_ReadOnly" xml:space="preserve"><value>Nur lesend öffnen</value></data>
+  <data name="Open_StaleMessage" xml:space="preserve"><value>Laut Nutzungsmeldung war der Arbeitsbereich zuletzt um {1} auf „{0}" geöffnet. Die Meldung ist veraltet – vermutlich wurde ContractTracker dort nicht sauber beendet. Übernimm sie nur, wenn ContractTracker auf „{0}" sicher nicht mehr läuft.</value></data>
+  <data name="Open_StaleTitle" xml:space="preserve"><value>Veraltete Nutzungsmeldung</value></data>
+  <data name="Open_TakeOver" xml:space="preserve"><value>Übernehmen und öffnen</value></data>
   <data name="Overview_Cards" xml:space="preserve"><value>Zahlungskarten</value></data>
   <data name="Overview_CardsHint" xml:space="preserve"><value>Läuft eine Karte ab, scheitern Abbuchungen. Rechtzeitig beim Anbieter aktualisieren.</value></data>
   <data name="Overview_CostsHint" xml:space="preserve"><value>Aktive und geplante Verträge, je Währung und Steuerstatus. Ohne einmalige und ereignisbezogene Positionen.</value></data>
@@ -219,11 +262,13 @@
   <data name="Payment_Invoice" xml:space="preserve"><value>Rechnung</value></data>
   <data name="Payment_Other" xml:space="preserve"><value>Andere</value></data>
   <data name="Payment_PayPal" xml:space="preserve"><value>PayPal</value></data>
+  <data name="Picker_AdditionalBackup" xml:space="preserve"><value>Zusätzlichen Speicherort für Sicherungen wählen</value></data>
   <data name="Picker_AttachFiles" xml:space="preserve"><value>Dateien an den Vertrag anhängen</value></data>
   <data name="Picker_CalendarFileType" xml:space="preserve"><value>iCalendar-Datei</value></data>
   <data name="Picker_ExportCalendar" xml:space="preserve"><value>Kündigungstermine als Kalenderdatei exportieren</value></data>
   <data name="Picker_ExportFile" xml:space="preserve"><value>Datei entschlüsselt exportieren</value></data>
   <data name="Picker_ExportFolder" xml:space="preserve"><value>Zielordner für die Dateien wählen</value></data>
+  <data name="Picker_RestoreFolder" xml:space="preserve"><value>Leeren Ordner für die Wiederherstellung wählen</value></data>
   <data name="Picker_WorkspaceFolder" xml:space="preserve"><value>Ordner für den Arbeitsbereich wählen</value></data>
   <data name="Reference_EndOfTerm" xml:space="preserve"><value>zum Laufzeitende</value></data>
   <data name="Reference_SpecificDate" xml:space="preserve"><value>zu einem festen Datum</value></data>
@@ -250,7 +295,7 @@
   <data name="Settings_ShowPassword" xml:space="preserve"><value>Passwort anzeigen</value></data>
   <data name="Settings_UpdatesHint" xml:space="preserve"><value>Updates kommen aus den öffentlichen GitHub Releases. Die App prüft beim Start und installiert nur nach Bestätigung. Deinstallieren über Windows-Einstellungen → Apps; Arbeitsbereich, Anhänge und Einstellungen bleiben dabei erhalten.</value></data>
   <data name="Settings_UpdatesTitle" xml:space="preserve"><value>Version und Updates</value></data>
-  <data name="Settings_WorkspaceHint" xml:space="preserve"><value>Der Ordner kann lokal, in OneDrive/Dropbox oder auf einer eingebundenen SMB-Freigabe liegen. Wichtig: Den Arbeitsbereich nie gleichzeitig auf zwei Computern öffnen – der Schutz dagegen ist noch nicht umgesetzt.</value></data>
+  <data name="Settings_WorkspaceHint" xml:space="preserve"><value>Der Ordner kann lokal, in OneDrive/Dropbox oder auf einer eingebundenen SMB-Freigabe liegen. ContractTracker arbeitet mit einer lokalen Kopie, schreibt jede Änderung sofort zurück und meldet, wenn der Arbeitsbereich auf einem anderen Computer geöffnet ist oder dort geändert wurde.</value></data>
   <data name="Settings_WorkspaceTitle" xml:space="preserve"><value>Verschlüsselter Arbeitsbereich</value></data>
   <data name="Span_Days" xml:space="preserve"><value>{0} Tage</value></data>
   <data name="Span_Months" xml:space="preserve"><value>{0} Monate</value></data>
@@ -258,10 +303,15 @@
   <data name="Span_OneMonth" xml:space="preserve"><value>1 Monat</value></data>
   <data name="Span_OneYear" xml:space="preserve"><value>1 Jahr</value></data>
   <data name="Span_Years" xml:space="preserve"><value>{0} Jahre</value></data>
+  <data name="Status_AdditionalRemoved" xml:space="preserve"><value>Zusätzlicher Speicherort entfernt; vorhandene Kopien dort bleiben erhalten.</value></data>
   <data name="Status_AlreadyOpenDirty" xml:space="preserve"><value>Dieser Vertrag ist bereits geöffnet und hat ungespeicherte Änderungen.</value></data>
+  <data name="Status_BackupCreated" xml:space="preserve"><value>Sicherung erstellt und geprüft ({0}).</value></data>
   <data name="Status_CalendarExported" xml:space="preserve"><value>{0} Termin(e) exportiert. Die Datei kann in Outlook oder Apple Kalender importiert werden.</value></data>
   <data name="Status_CategoryCreated" xml:space="preserve"><value>Kategorie „{0}" angelegt.</value></data>
   <data name="Status_CategoryDeleted" xml:space="preserve"><value>Kategorie „{0}" gelöscht und von allen Verträgen entfernt.</value></data>
+  <data name="Status_ConflictKeptMine" xml:space="preserve"><value>Dein Stand wurde gespeichert. Der vorherige Stand des Arbeitsbereichs liegt als Konfliktkopie in {0}.</value></data>
+  <data name="Status_ConflictKeptWorkspace" xml:space="preserve"><value>Stand des Arbeitsbereichs übernommen. Deine Änderung liegt als Konfliktkopie in {0}.</value></data>
+  <data name="Status_ConflictPending" xml:space="preserve"><value>Konflikt noch offen: Änderungen sind erst nach der Entscheidung wieder möglich.</value></data>
   <data name="Status_ContractIncomplete" xml:space="preserve"><value>Der Vertrag ist noch nicht vollständig erfasst.</value></data>
   <data name="Status_ContractNotFound" xml:space="preserve"><value>Der Vertrag wurde nicht gefunden.</value></data>
   <data name="Status_Discarded" xml:space="preserve"><value>Änderungen verworfen.</value></data>
@@ -282,7 +332,12 @@
   <data name="Status_NoContractDeadline" xml:space="preserve"><value>Für diesen Vertrag gibt es keinen gesicherten Kündigungstermin.</value></data>
   <data name="Status_NotSaved" xml:space="preserve"><value>Nicht gespeichert: {0}</value></data>
   <data name="Status_NumberFormatChanged" xml:space="preserve"><value>Zahlenformat auf {0} umgestellt.</value></data>
+  <data name="Status_OpenCancelled" xml:space="preserve"><value>Öffnen abgebrochen.</value></data>
   <data name="Status_Ready" xml:space="preserve"><value>Bereit.</value></data>
+  <data name="Status_Restored" xml:space="preserve"><value>Wiederhergestellt nach {0} (Verträge: {1}, Anhänge: {2}). Zum Prüfen sperren und diesen Ordner öffnen.</value></data>
+  <data name="Status_RestoredMissing" xml:space="preserve"><value>Wiederhergestellt nach {0} (Verträge: {1}, Anhänge: {2}; in der Quelle fehlten {3} Anhänge). Zum Prüfen sperren und diesen Ordner öffnen.</value></data>
+  <data name="Status_RetentionInvalid" xml:space="preserve"><value>Bitte ganze Zahlen eingeben: Anzahl 1–365, Tage 1–3650.</value></data>
+  <data name="Status_RetentionSaved" xml:space="preserve"><value>Aufbewahrung gespeichert: höchstens {0} Sicherungen, höchstens {1} Tage.</value></data>
   <data name="Status_SaveBeforeAttach" xml:space="preserve"><value>Bitte den Vertrag zuerst speichern, bevor Dateien angehängt werden.</value></data>
   <data name="Status_SaveBeforeCalendar" xml:space="preserve"><value>Bitte zuerst speichern, damit der Kalendereintrag dem gespeicherten Stand entspricht.</value></data>
   <data name="Status_Saved" xml:space="preserve"><value>„{0}" gespeichert.</value></data>
@@ -330,6 +385,8 @@
   <data name="Warranty_OneOpenSuffix" xml:space="preserve"><value> · 1 offener Garantiefall</value></data>
   <data name="Warranty_OpenCases" xml:space="preserve"><value>⚠ {0} offene Garantiefälle</value></data>
   <data name="Warranty_OpenSuffix" xml:space="preserve"><value> · {0} offene Garantiefälle</value></data>
+  <data name="Workspace_LastSaved" xml:space="preserve"><value>Zuletzt gespeichert: {0}</value></data>
   <data name="Workspace_Locked" xml:space="preserve"><value>Gesperrt</value></data>
   <data name="Workspace_Unlocked" xml:space="preserve"><value>Entsperrt · Schema {0} · {1}</value></data>
+  <data name="Workspace_UnlockedReadOnly" xml:space="preserve"><value>Nur lesend · Schema {0} · {1}</value></data>
 </root>

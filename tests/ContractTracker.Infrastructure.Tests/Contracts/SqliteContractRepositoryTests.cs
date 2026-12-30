@@ -15,7 +15,7 @@ public sealed class SqliteContractRepositoryTests : IAsyncLifetime
         "ContractTracker.Tests",
         Guid.NewGuid().ToString("N"));
 
-    private readonly SqlCipherWorkspaceDatabase _database = new(TimeProvider.System, "ERFUNDENER-RECHNER");
+    private readonly SqlCipherWorkspaceDatabase _database = TestWorkspace.NewDatabase();
     private IWorkspaceSession _session = null!;
 
     public async Task InitializeAsync()

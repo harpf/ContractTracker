@@ -6,9 +6,7 @@ ContractTracker is a desktop app for Windows that stores your contracts in one
 encrypted place, works out the last day on which you can still cancel, and shows you
 at a glance what is coming up. It was built for LevITec by Zauner and is free software.
 
-> **Version 1.0.** Automatic backups and protection against opening the same workspace
-> on two computers are not built in yet. Please read [Before you start](#before-you-start)
-> first.
+> **Version 1.0.** Please read [Before you start](#before-you-start) first.
 
 ---
 
@@ -31,6 +29,14 @@ at a glance what is coming up. It was built for LevITec by Zauner and is free so
   contracts.
 - **Calendar export:** export deadlines as an `.ics` file for Outlook or Apple Calendar.
 - **Change history:** every change to dates, notice periods or status is recorded.
+- **Automatic backups:** after the first change of a day, the app makes an encrypted
+  backup, checks that it can be read and keeps as many backups for as many days as you
+  choose. You can add a second location such as a USB drive or a network share, and
+  restore any backup into a new folder.
+- **Safe on several computers:** the app notices when the workspace is already open on
+  another computer and then opens it read-only. If the workspace was changed elsewhere
+  in the meantime, nothing is overwritten – you decide which version to keep, and the
+  other one is kept as a conflict copy.
 - **English or German:** the app starts in German if Windows is set to German and in
   English otherwise. You can switch at any time under *Settings → Language · Sprache*;
   the change applies immediately, even while a contract is open.
@@ -93,11 +99,14 @@ Please keep these points in mind:
 
 - **Your password cannot be recovered.** There is no "forgot password". If you lose it,
   your data cannot be decrypted by anyone. Write it down and keep it somewhere safe.
-- **Make your own backups.** Automatic backups are not built in yet. Copy the whole
-  workspace folder regularly, for example to an external drive.
-- **Never open the same workspace on two computers at the same time.** You may keep the
-  workspace in OneDrive, Dropbox or on a network drive, but protection against
-  simultaneous use is not built in yet.
+- **Choose a second backup location.** Backups are stored in the workspace folder. If
+  that folder is lost, the backups are lost with it. Under *Settings → Backups* you can
+  add a second location, for example an external drive; it also receives a copy of the
+  attachments. Try restoring a backup once, so you know it works.
+- **Use one computer at a time.** If the workspace is open on another computer,
+  ContractTracker only opens it read-only. Lock or close the app on one computer
+  before you continue on the other. With OneDrive or Dropbox, wait until the files
+  have finished syncing.
 - **Check calculated deadlines against the contract.** The calculation is careful and
   shows every step, but it is not legal advice. Public holidays are not taken into
   account, and the method is still being reviewed.
@@ -118,7 +127,11 @@ Please keep these points in mind:
   |---|---|
   | Contracts, categories, history | `contracttracker.db` in your workspace folder |
   | Attachments (encrypted) | `Anhaenge` subfolder of your workspace folder |
-  | App settings (language, number format, last workspace) | `%LocalAppData%\ContractTracker` |
+  | Backups (encrypted) | `Sicherungen` subfolder of your workspace folder, and your second location if you chose one |
+  | Conflict copies (encrypted) | `Konflikte` subfolder, only if the workspace was changed on two computers |
+  | Usage notice (computer name and time, no contract data) | `contracttracker.lock` in your workspace folder while it is open |
+  | Working copy while the workspace is open (encrypted) | `%LocalAppData%\ContractTracker\Arbeitskopien`, removed when you lock or close the app |
+  | App settings (language, number format, last workspace, second backup location) | `%LocalAppData%\ContractTracker` |
   | The program itself | `%LocalAppData%\LevITec.ContractTracker` |
   | Temporary copies of opened attachments | `%TEMP%\ContractTracker`, removed when you lock or close the app |
 
@@ -130,7 +143,8 @@ The full details are in the [privacy policy](PRIVACY.md).
 
 ## What it does not do (yet)
 
-- No subscriptions view, no automatic backups and no reminders or notifications yet.
+- No subscriptions view and no reminders or notifications yet.
+- No simultaneous editing on two computers – the app protects against it instead.
 - No invoicing, accounting or full document archive — ContractTracker is meant to
   complement such systems, not replace them.
 - No macOS version yet (planned).

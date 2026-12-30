@@ -8,7 +8,7 @@ Die vollständige Arbeitsanweisung steht in `CLAUDE.md`. Hier das Nötigste in K
 ADR 0002 legt .NET 10, C#, Avalonia UI und SQLite für Windows 11 und macOS 14+ fest.
 Verträge mit Fristberechnung, Änderungsprotokoll, Kostenpositionen und ICS-Export sind
 mit deutscher und englischer Oberfläche umgesetzt und werden im SQLCipher-Arbeitsbereich gespeichert. Abonnemente, Dokumente,
-Sicherungen, Benachrichtigungen und Konfliktschutz fehlen noch.
+Konfliktschutz und geprüfte Sicherungen sind ebenfalls umgesetzt; Benachrichtigungen fehlen noch.
 
 Schema-Änderungen nur als neue Stufe in
 `src/ContractTracker.Infrastructure/Workspaces/SchemaMigrations.cs` anhängen; bestehende

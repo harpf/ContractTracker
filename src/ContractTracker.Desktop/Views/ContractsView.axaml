@@ -26,7 +26,7 @@
                             Command="{Binding NewContractCommand}">
                         <Button.IsEnabled>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                <Binding Path="IsUnlocked" />
+                                <Binding Path="CanEdit" />
                                 <Binding Path="IsListEnabled" />
                             </MultiBinding>
                         </Button.IsEnabled>
@@ -79,7 +79,7 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                         <Button Content="{l:T Editor_ExportIcs}" Command="{Binding ExportEditorDeadlineCommand}" Padding="14,8" />
                         <Button Content="{l:T Common_Discard}" Command="{Binding DiscardChangesCommand}" Padding="14,8" />
-                        <Button Content="{l:T Common_Save}" Command="{Binding SaveContractCommand}" Classes="accent" Padding="18,8" />
+                        <Button Content="{l:T Common_Save}" Command="{Binding SaveContractCommand}" Classes="accent" Padding="18,8" IsEnabled="{Binding CanEdit}" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -374,8 +374,14 @@
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
                                                     <Button Content="{l:T Editor_ExportAll}" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ExportAllAttachmentsCommand}"
                                                             IsVisible="{Binding HasAttachments}" Padding="12,6" />
-                                                    <Button Content="{l:T Editor_AddFiles}" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).AddAttachmentsCommand}"
-                                                            IsEnabled="{Binding CanAttach}" Padding="12,6" />
+                                                    <Button Content="{l:T Editor_AddFiles}" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).AddAttachmentsCommand}" Padding="12,6">
+                                                        <Button.IsEnabled>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding Path="CanAttach" />
+                                                                <Binding Path="$parent[UserControl].((vm:MainViewModel)DataContext).CanEdit" />
+                                                            </MultiBinding>
+                                                        </Button.IsEnabled>
+                                                    </Button>
                                                 </StackPanel>
                                             </Grid>
                                             <TextBlock Classes="muted" Text="{l:T Editor_SaveBeforeFiles}"
@@ -399,7 +405,8 @@
                                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                                                 <Button Content="{l:T Common_Open}" Command="{Binding OpenCommand}" IsEnabled="{Binding IsAvailable}" Padding="10,4" />
                                                                 <Button Content="{l:T Common_ExportEllipsis}" Command="{Binding ExportCommand}" IsEnabled="{Binding IsAvailable}" Padding="10,4" />
-                                                                <Button Content="{l:T Common_RemoveEllipsis}" Command="{Binding DeleteCommand}" Padding="10,4" />
+                                                                <Button Content="{l:T Common_RemoveEllipsis}" Command="{Binding DeleteCommand}" Padding="10,4"
+                                                                        IsEnabled="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).CanEdit}" />
                                                             </StackPanel>
                                                         </Grid>
                                                     </DataTemplate>

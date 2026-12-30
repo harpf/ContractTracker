@@ -129,6 +129,8 @@
                     <StackPanel Spacing="4">
                         <TextBlock Text="{l:T Nav_Workspace}" Foreground="#9EC2BD" FontSize="12" />
                         <TextBlock Text="{Binding WorkspaceState}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding LastSavedText}" Foreground="#9EC2BD" FontSize="12" TextWrapping="Wrap"
+                                   IsVisible="{Binding LastSavedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Button Content="{l:T Common_Lock}" Command="{Binding LockWorkspaceCommand}" IsVisible="{Binding IsUnlocked}"
                                 Margin="0,8,0,0" Padding="12,6" />
                     </StackPanel>
@@ -138,12 +140,21 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Column="1" RowDefinitions="*,Auto">
-            <views:OverviewView IsVisible="{Binding IsOverviewPage}" />
-            <views:ContractsView IsVisible="{Binding IsContractsPage}" />
-            <views:SettingsView IsVisible="{Binding IsSettingsPage}" />
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+            <!-- Hinweis bei nur lesendem Arbeitsbereich oder offenem Konflikt; nie nur über Farbe. -->
+            <Border IsVisible="{Binding HasWorkspaceNotice}" Background="#FFF4D6" BorderBrush="#E5C46B" BorderThickness="0,0,0,1" Padding="24,12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <TextBlock Text="{Binding WorkspaceNotice}" Foreground="#5C4510" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="{l:T Notice_ResolveConflict}" Command="{Binding ResolveConflictCommand}"
+                            IsVisible="{Binding HasConflict}" Classes="accent" Padding="14,8" />
+                </Grid>
+            </Border>
 
-            <Border Grid.Row="1" Background="White" BorderBrush="#E1E6E4" BorderThickness="0,1,0,0" Padding="24,10">
+            <views:OverviewView Grid.Row="1" IsVisible="{Binding IsOverviewPage}" />
+            <views:ContractsView Grid.Row="1" IsVisible="{Binding IsContractsPage}" />
+            <views:SettingsView Grid.Row="1" IsVisible="{Binding IsSettingsPage}" />
+
+            <Border Grid.Row="2" Background="White" BorderBrush="#E1E6E4" BorderThickness="0,1,0,0" Padding="24,10">
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding StatusMessage}" Foreground="#354542" TextWrapping="Wrap" VerticalAlignment="Center" />
                     <ProgressBar Grid.Column="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="60" />

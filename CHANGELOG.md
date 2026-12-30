@@ -4,6 +4,43 @@ Alle nennenswerten Änderungen an ContractTracker. Versionen folgen
 [Semantic Versioning](https://semver.org/lang/de/). Die Version steht in
 `Directory.Build.props`; der Ablauf ist in `docs/04-release.md` beschrieben.
 
+## [1.0.1] – 2026-12-30
+
+### Neu
+
+- **Schutz gegen gleichzeitiges Öffnen auf mehreren Computern** (ADR 0002):
+  - Die App arbeitet mit einer lokalen, verschlüsselten Arbeitskopie und schreibt jede
+    Änderung sofort atomar in den Arbeitsbereich zurück.
+  - Eine Nutzungsmeldung (`contracttracker.lock`, nur Computername, Zeitpunkte und
+    Prozess-ID) wird alle 2 Minuten erneuert. Ist der Arbeitsbereich anderswo geöffnet,
+    lässt er sich nur lesend öffnen; eine Meldung, die 15 Minuten nicht erneuert wurde
+    oder von einem abgestürzten Prozess auf diesem Computer stammt, darf nach Warnung
+    übernommen werden.
+  - Vor jedem Zurückschreiben wird geprüft, ob die Datei anderswo geändert wurde. Dann
+    wird nichts überschrieben: Nach einer Sicherung entscheidest du, welcher Stand gilt;
+    der andere bleibt als verschlüsselte Konfliktkopie im Ordner `Konflikte`.
+  - Ist der Stand im Arbeitsbereich älter als der zuletzt auf diesem Computer
+    gespeicherte (Synchronisation noch nicht fertig), öffnet die App nur lesend.
+  - Integritätsprüfung beim Öffnen; „Zuletzt gespeichert" in der Seitenleiste.
+- **Automatische Sicherungen** (docs/03-betrieb.md):
+  - Nach der ersten Änderung eines Tages, vor einer Schemaänderung und vor einer
+    Konfliktentscheidung; zusätzlich „Jetzt sichern".
+  - Jede Sicherung wird entschlüsselt gelesen und auf Integrität geprüft; Prüfsumme,
+    Schema- und Datenversion stehen in einer Begleitdatei.
+  - Aufbewahrung einstellbar: höchstens so viele Sicherungen und höchstens so viele
+    Tage (Standard 10 und 7). Gelöscht wird erst nach einer neuen, geprüften Sicherung;
+    die neueste bleibt immer.
+  - Zusätzlicher Speicherort pro Computer, der jede Sicherung und eine fortlaufende
+    Kopie der verschlüsselten Anhänge erhält; Erreichbarkeit und letzter Erfolg werden
+    angezeigt.
+  - Wiederherstellen in einen leeren Ordner, mit Prüfung und Anhängen; der laufende
+    Arbeitsbereich bleibt unverändert.
+
+### Behoben
+
+- Beim Beenden konnte das Schliessen des Arbeitsbereichs auf den blockierten UI-Thread
+  warten; es läuft jetzt im Thread-Pool.
+
 ## [1.0.0] – 2026-12-30
 
 Erste Vollversion, freigegeben vom Auftraggeber. Weiterhin nicht eingebaut: automatische
