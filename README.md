@@ -6,8 +6,9 @@ ContractTracker is a desktop app for Windows that stores your contracts in one
 encrypted place, works out the last day on which you can still cancel, and shows you
 at a glance what is coming up. It was built for LevITec by Zauner and is free software.
 
-> **Early version (0.5).** The app is usable, but some safety features are still
-> missing. Please read [Before you start](#before-you-start) first.
+> **Version 1.0.** Automatic backups and protection against opening the same workspace
+> on two computers are not built in yet. Please read [Before you start](#before-you-start)
+> first.
 
 ---
 
@@ -88,7 +89,7 @@ Next time, open the app, enter your password and click *Open*.
 
 ## Before you start
 
-Please keep these points in mind while ContractTracker is at version 0.x:
+Please keep these points in mind:
 
 - **Your password cannot be recovered.** There is no "forgot password". If you lose it,
   your data cannot be decrypted by anyone. Write it down and keep it somewhere safe.

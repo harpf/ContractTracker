@@ -14,7 +14,8 @@
 
 ## Version
 
-- Semantic Versioning: `MAJOR.MINOR.PATCH`. Vor dem freigegebenen MVP gilt `0.x`.
+- Semantic Versioning: `MAJOR.MINOR.PATCH`. Bis 0.5 galt `0.x`; mit 1.0.0 (2026-12-30)
+  hat der Auftraggeber die App als Vollversion freigegeben.
 - Einzige Stelle: `<Version>` in `Directory.Build.props`. Die App zeigt sie in der
   Seitenleiste und in den Einstellungen.
 - Jede Version bekommt einen Abschnitt in `CHANGELOG.md`; daraus entstehen die
@@ -28,7 +29,7 @@
 4. Das Spiegel-Repository frisch klonen, den Auszug erstellen und durchsehen:
    `internal/public-export.sh <Klon des Spiegel-Repositorys>`
 5. Im Klon pushen und taggen: `git push origin main` und
-   `git tag v0.5.0 && git push origin v0.5.0`. Der Push-Mirror überträgt beides zu GitHub.
+   `git tag vX.Y.Z && git push origin vX.Y.Z`. Der Push-Mirror überträgt beides zu GitHub.
 6. Der Workflow `.github/workflows/release.yml` prüft, dass Tag und Version
    übereinstimmen, testet, baut auf Windows, erstellt mit Velopack Setup und
    Update-Pakete und veröffentlicht das GitHub Release.

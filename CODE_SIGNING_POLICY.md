@@ -1,7 +1,7 @@
 # Code signing policy
 
 > **Status:** Code signing through the SignPath Foundation is **not active yet**. Until
-> it is, releases are **not signed**. This includes all releases up to and including 0.5.x. Windows may show a SmartScreen warning during
+> it is, releases are **not signed**. This includes all releases so far, up to and including 1.0.0. Windows may show a SmartScreen warning during
 > installation (see the [README](README.md#install)).
 
 Once signing is active, the following applies:
